@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- open the connections the page needs early; the heavy Excel reader is loaded only when an Excel file is imported -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
     <script>
     MathJax = {
       tex: {
@@ -18,7 +23,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ECE Board Exam Tracker</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <style>
@@ -35,11 +39,9 @@
         z-index: 48 !important;
         margin: 0 !important;
         border-radius: 0 0 16px 16px !important;
-        background: rgba(3, 8, 20, 0.96) !important;
-        backdrop-filter: blur(12px) !important;
-        -webkit-backdrop-filter: blur(12px) !important;
+        background: #030814 !important;
         border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6) !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
     }
 }
         
@@ -215,7 +217,7 @@
 
         .exam-q-card {
             background: rgba(13, 30, 58, 0.9); border: 1px solid var(--border-subtle);
-            border-radius: 16px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+            border-radius: 16px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
             font-family: 'Plus Jakarta Sans', sans-serif; /* Unified Exam Font */
         }
         .exam-choice {
@@ -274,9 +276,6 @@
         .ink-swatch.active { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,0.3); }
         @media (max-height: 700px) { .ink-btn { height: 30px; } .ink-btn.small { height: 24px; } .ink-sep { margin: 1px 0; } }
         /* tooltips open to the left of the vertical bar */
-        #examInkToolbar [data-tooltip]::after,
-        #examInkToolbar [data-tooltip]:hover::after { bottom: auto; left: auto; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); }
-        @media (hover: none) { #examInkToolbar [data-tooltip]::after { display: none; } }
         /* Side spacing of the exam page. The right side leaves room for the drawing bar;
            hiding the bar makes both sides equal. */
         #examActiveView { --pl: 1rem; --pr: 2.5rem; padding-left: var(--pl); padding-right: var(--pr); }
@@ -374,42 +373,18 @@
             font-family: 'Outfit', sans-serif;
         }
 
-        /* ─── GLOBAL HOVER TOOLTIPS (Spec #2) ─── */
-        [data-tooltip] {
-            position: relative;
+        /* ─── GLOBAL HOVER TOOLTIPS ───
+           One floating tip on <body>, placed by script, so no card or scroll area can clip it. */
+        [data-tooltip] { position: relative; }
+        #appTooltip {
+            position: fixed; left: 0; top: 0; z-index: 10000; pointer-events: none;
+            width: max-content; max-width: min(320px, calc(100vw - 16px));
+            background: #0f172a; color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 5px 10px; border-radius: 8px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            font: 500 0.72rem/1.4 'Plus Jakarta Sans', sans-serif; text-align: center;
+            opacity: 0; visibility: hidden; transition: opacity 0.15s ease, visibility 0s linear 0.15s;
         }
-        [data-tooltip]::after {
-            content: attr(data-tooltip);
-            position: absolute;
-            bottom: calc(100% + 8px);
-            left: 50%;
-            transform: translateX(-50%) translateY(4px);
-            background: #0f172a;
-            color: #f8fafc;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            padding: 5px 10px;
-            border-radius: 8px;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.72rem;
-            font-weight: 500;
-            white-space: nowrap;
-            opacity: 0;
-            pointer-events: none;
-            transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-            z-index: 9999;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
-        }
-        [data-tooltip]:hover::after {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
-
-        header [data-tooltip]::after,
-        #examHeaderTop [data-tooltip]::after,
-        #examActiveView .sticky [data-tooltip]::after {
-            bottom: auto;
-            top: calc(100% + 8px);
-        }
+        #appTooltip.show { opacity: 1; visibility: visible; transition: opacity 0.15s ease; }
 
         /* Force inline math to stay on the same line */
         mjx-container:not([display="true"]) {
@@ -857,7 +832,7 @@
                                     <div id="examActiveView" class="hidden relative pt-2 md:pt-6 pb-16 max-w-4xl mx-auto w-full">
                     <canvas id="examInkCanvas"></canvas>
 
-                                        <div id="examInkToolbar" class="fixed right-1 sm:right-2 bottom-3 z-50 flex flex-col items-center gap-0.5 p-1 rounded-2xl bg-[#070d19]/95 border border-white/15 shadow-2xl backdrop-blur-md">
+                                        <div id="examInkToolbar" class="fixed right-1 sm:right-2 bottom-3 z-50 flex flex-col items-center gap-0.5 p-1 rounded-2xl bg-[#070d19] border border-white/15 shadow-lg">
                         <button type="button" id="inkDrawBtn" onclick="setInkMode('draw')" class="ink-btn" data-tooltip="Draw" aria-label="Draw"><i class="fa-solid fa-pen"></i></button>
                         <button type="button" id="inkEraseBtn" onclick="setInkMode('erase')" class="ink-btn" data-tooltip="Erase" aria-label="Erase"><i class="fa-solid fa-eraser"></i></button>
                         <div id="inkEraserTypes" class="hidden flex-col items-center gap-0.5 rounded-lg bg-white/5">
@@ -897,7 +872,7 @@
                         <button type="button" id="inkToggleBtn" onclick="toggleInkToolbar()" class="ink-btn" data-tooltip="Hide tools" aria-label="Hide drawing tools" aria-expanded="true"><i class="fa-solid fa-chevron-down"></i></button>
                     </div>
 
-                                        <div class="exam-bar sticky top-0 z-40 bg-[#030814]/95 backdrop-blur-md border-b border-white/10 rounded-b-2xl shadow-xl px-3 py-2 mb-4 w-full box-border">
+                                        <div class="exam-bar sticky top-0 z-40 bg-[#030814] border-b border-white/10 rounded-b-2xl shadow-md px-3 py-2 mb-4 w-full box-border">
                         <div class="exam-bar-row">
                             <div id="rapidModeNavContainer" class="hidden flex items-center gap-2"></div>
 
@@ -952,7 +927,7 @@
                         </div>
                     </div>
 
-                    <div class="mobile-frozen-bar md:sticky md:top-0 z-40 bg-[#030814]/95 backdrop-blur-md py-3 px-3 mb-6 rounded-b-2xl border-b border-white/10 shadow-xl flex flex-wrap gap-2 w-full box-border" id="summaryFilters">
+                    <div class="mobile-frozen-bar md:sticky md:top-0 z-40 bg-[#030814] py-3 px-3 mb-6 rounded-b-2xl border-b border-white/10 shadow-md flex flex-wrap gap-2 w-full box-border" id="summaryFilters">
                         <button class="filter-btn active px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white/10 text-white" data-filter="all">All Questions</button>
                         <button class="filter-btn px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-emerald-400/80 hover:text-emerald-400" data-filter="sure-correct">Correct & Sure</button>
                         <button class="filter-btn px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-amber-400/80 hover:text-amber-400" data-filter="unsure-correct">Correct & Not Sure</button>
@@ -1037,6 +1012,8 @@
         </div>
     </form>
 </dialog>
+
+<div id="appTooltip" role="tooltip"></div>
 
 <template id="aiStepsTpl">
     <li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a> and sign in with your Google account.</li>
@@ -1502,7 +1479,7 @@ function toggleSidebar() {
 }
 
 // ─── IMPORT / EXPORT ────────────────────────────────────────────
-const STORAGE_KEYS = ['eceTimerState', 'eceStudyInput', 'eceRestInput', 'eceTopicsTracker', 'eceMasteryTracker', 'eceActiveTab', 'eceExamHistory', 'eceActiveExamSession', 'eceExamDurationMinutes'];
+const STORAGE_KEYS = ['eceTimerState', 'eceStudyInput', 'eceRestInput', 'eceTopicsTracker', 'eceMasteryTracker', 'eceActiveTab', 'eceExamHistory', 'eceActiveExamSession', 'eceActiveExamQuestions', 'eceExamDurationMinutes'];
 function openExportModal() { document.getElementById('exportModal').classList.remove('hidden'); }
 function closeExportModal() { document.getElementById('exportModal').classList.add('hidden'); }
 function exportDataToFile() {
@@ -1993,10 +1970,50 @@ let isRetakeMode = false;
 
 document.getElementById('examFileInput').addEventListener('change', handleExamUpload);
 
+// MathJax is told about one piece at a time, and waits for MathJax to finish loading if it hasn't yet
+let mathChain = Promise.resolve();
+function mathReady() {
+    return new Promise((resolve, reject) => {
+        let tries = 0;
+        const check = () => {
+            if (window.MathJax && window.MathJax.typesetPromise) return resolve();
+            if (++tries > 600) return reject(new Error('MathJax did not load'));
+            setTimeout(check, 100);
+        };
+        check();
+    });
+}
 function typesetMath(element) {
-    if (window.MathJax && window.MathJax.typesetPromise) {
-        window.MathJax.typesetPromise(element ? [element] : undefined).catch(err => console.error('MathJax error:', err));
-    }
+    mathChain = mathChain
+        .then(mathReady)
+        .then(() => window.MathJax.typesetPromise(element ? [element] : undefined))
+        .catch(err => console.error('MathJax error:', err));
+}
+
+// A long list of cards is not typeset in one go (that freezes the page for a moment).
+// Cards near the screen are done first, then the rest a few at a time while the browser is idle.
+const mathDone = new WeakSet();
+let mathObserver = null, mathPending = [];
+function typesetProgressively(container, cardSelector) {
+    if (mathObserver) mathObserver.disconnect();
+    mathPending = [];
+    const cards = [...container.querySelectorAll(cardSelector)];
+    if (cards.length <= 12 || !('IntersectionObserver' in window)) { typesetMath(container); return; }
+    const typesetCard = card => { if (!mathDone.has(card) && card.isConnected) { mathDone.add(card); typesetMath(card); } };
+    mathPending = cards.slice();
+    mathObserver = new IntersectionObserver(entries => entries.forEach(en => {
+        if (en.isIntersecting) { mathObserver.unobserve(en.target); typesetCard(en.target); }
+    }), { rootMargin: '1500px 0px' });
+    cards.forEach(card => mathObserver.observe(card));
+    const idle = window.requestIdleCallback || (cb => setTimeout(cb, 80));
+    const pump = () => {
+        for (let n = 0; n < 3 && mathPending.length; ) {
+            const card = mathPending.shift();
+            if (card.isConnected && !mathDone.has(card)) { typesetCard(card); n++; }
+        }
+        if (mathPending.length) idle(pump);
+    };
+    idle(pump);
 }
 
 function saveConfiguredDuration(mins) {
@@ -2105,10 +2122,21 @@ function parseSingleLineTxtExam(content, fileName) {
 }
 
 // Local State Persistence (Spec #3)
+// The questions are the big part of a saved exam and rarely change, so they are written only when they do.
+// Answers, confidence and the timer (a few KB) are what get saved every few seconds.
+let examQuestionsSig = '';
+function questionsSignature(qs) {
+    return qs.length + ':' + hashText(qs.map(q => `${q.question}|${q.choices.join('|')}|${q.answer}|${q.explanation || ''}|${q.topic || ''}|${q.base ? 1 : 0}`).join('\n'));
+}
 function saveActiveExamState() {
     if (!examQuestions || examQuestions.length === 0) return;
+    const sig = questionsSignature(examQuestions);
+    if (sig !== examQuestionsSig) {
+        userStore.setItem('eceActiveExamQuestions', JSON.stringify(examQuestions));
+        examQuestionsSig = sig;
+    }
     const state = {
-        examQuestions,
+        questionsSig: sig,
         examUserAnswers,
         examConfidence,
         examRapidRevealed,
@@ -2127,16 +2155,98 @@ function saveActiveExamState() {
 
 function clearActiveExamState() {
     userStore.removeItem('eceActiveExamSession');
+    userStore.removeItem('eceActiveExamQuestions');
+    examQuestionsSig = '';
+    userStore.removeItem('eceSessionStamp');
+    if (window.cloudSync && window.cloudSync.clearSession) window.cloudSync.clearSession();   // finished or forfeited: nothing left to continue elsewhere
 }
+
+// ─── CONTINUE A PAUSED EXAM ON ANOTHER DEVICE ───
+// The exam in progress is copied to the account when it is paused or the app is left, and offered on the other device.
+const DEVICE_ID = (() => {
+    try { let d = localStorage.getItem('eceDeviceId'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('eceDeviceId', d); } return d; }
+    catch { return 'device'; }
+})();
+const SESSION_MAX_CHARS = 700000;   // a Firestore document holds 1 MB
+
+function pushExamSession() {
+    if (!examQuestions || !examQuestions.length || !window.cloudSync || !window.cloudSync.saveSession) return false;
+    if (document.getElementById('examActiveView').classList.contains('hidden')) return false;   // no exam open here
+    saveActiveExamState();
+    const small = userStore.getItem('eceActiveExamSession');
+    if (!small) return false;
+    const { questionsSig, ...rest } = JSON.parse(small);
+    const json = JSON.stringify({ ...rest, examQuestions });   // the other device needs the questions too
+    if (json.length > SESSION_MAX_CHARS) { console.warn('Exam too large to sync across devices'); return false; }
+    userStore.setItem('eceSessionStamp', String(rest.lastUpdated));
+    window.cloudSync.saveSession({ json, updatedAt: rest.lastUpdated, device: DEVICE_ID, fileName: examFileName || '' });
+    return true;
+}
+
+function pullExamSession(cloud, auto) {
+    let state;
+    try { state = JSON.parse(cloud.json); } catch { return; }
+    state.isExamPaused = true;   // a continued exam never starts ticking by itself
+    const { examQuestions: questions, ...rest } = state;
+    if (!questions || !questions.length) return;
+    userStore.setItem('eceActiveExamQuestions', JSON.stringify(questions));
+    rest.questionsSig = questionsSignature(questions);
+    userStore.setItem('eceActiveExamSession', JSON.stringify(rest));
+    userStore.setItem('eceSessionStamp', String(cloud.updatedAt));
+    clearInterval(examTimerInterval);
+    if (!restoreActiveExamSession()) return;
+    document.getElementById('examSubjectSelector').value = activeExamSubject;
+    document.getElementById('activeSubjectLabel').textContent = activeExamSubject;
+    showToast(auto ? 'Continued your paused exam from your other device.' : 'Exam loaded from your other device. Press Resume when you are ready.');
+}
+
+function discardLocalExam() {
+    clearInterval(examTimerInterval);
+    clearActiveExamState();
+    closeExamSummary();
+}
+
+let sessionDelivered = false;
+window.onCloudSession = (list, fromCache) => {
+    const first = !sessionDelivered; sessionDelivered = true;
+    const rec = list.find(d => d.id === 'active');
+    const hasLocal = !!userStore.getItem('eceActiveExamSession');
+    const viewOpen = !document.getElementById('examActiveView').classList.contains('hidden');
+    const runningHere = viewOpen && !isExamPaused;   // never take over an exam that is being answered right now
+    const stamp = userStore.getItem('eceSessionStamp');
+    if (!rec) {
+        // finished or forfeited on the other device
+        if (!fromCache && hasLocal && stamp && !runningHere)
+            showToast('This exam was finished on your other device.', { label: 'Close it', run: discardLocalExam });
+        return;
+    }
+    const cloud = rec.data;
+    if (cloud.device === DEVICE_ID || String(cloud.updatedAt) === stamp || runningHere) return;
+    if (!hasLocal && first && !viewOpen) { pullExamSession(cloud, true); return; }
+    showToast(`Continue "${cloud.fileName || 'your exam'}" from your other device?`, { label: 'Continue', run: () => pullExamSession(cloud, false) });
+};
+
+// leaving the app (closing the tab, switching apps, locking the phone) also saves the exam for the other device
+let lastSessionPush = 0;
+function pushOnLeave() {
+    if (Date.now() - lastSessionPush < 2000) return;   // visibilitychange and pagehide often fire together
+    if (pushExamSession()) lastSessionPush = Date.now();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pushOnLeave(); });
+window.addEventListener('pagehide', pushOnLeave);
 
 function restoreActiveExamSession() {
     const raw = userStore.getItem('eceActiveExamSession');
     if (!raw) return false;
     try {
         const state = JSON.parse(raw);
-        if (!state.examQuestions || state.examQuestions.length === 0) return false;
+        // sessions saved by an older version keep the questions inside the session itself
+        let questions = state.examQuestions;
+        if (!questions) { try { questions = JSON.parse(userStore.getItem('eceActiveExamQuestions') || 'null'); } catch { questions = null; } }
+        if (!questions || questions.length === 0) return false;
 
-        examQuestions = state.examQuestions;
+        examQuestions = questions;
+        examQuestionsSig = state.examQuestions ? '' : (state.questionsSig || '');
         examUserAnswers = state.examUserAnswers || Array(examQuestions.length).fill('');
         examConfidence = state.examConfidence || Array(examQuestions.length).fill('—');
         examRapidRevealed = state.examRapidRevealed || Array(examQuestions.length).fill(false);
@@ -2260,6 +2370,20 @@ function renderAvailableExams() {
     list.innerHTML = html;
 }
 
+// The Excel reader is about 1 MB, so it is fetched the first time an Excel or CSV file is imported
+let xlsxLoading = null;
+function loadXlsx() {
+    if (window.XLSX) return Promise.resolve();
+    if (!xlsxLoading) xlsxLoading = new Promise((resolve, reject) => {
+        const tag = document.createElement('script');
+        tag.src = 'https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js';
+        tag.onload = resolve;
+        tag.onerror = () => { xlsxLoading = null; tag.remove(); reject(new Error('Could not load the Excel reader. Check your connection and try again.')); };
+        document.head.appendChild(tag);
+    });
+    return xlsxLoading;
+}
+
 // Reads one .txt / .xlsx / .csv file. `skipped` counts lines that didn't parse.
 async function parseExamFile(file) {
     if (file.name.toLowerCase().endsWith('.txt')) {
@@ -2268,6 +2392,7 @@ async function parseExamFile(file) {
         const lines = text.split(/\r?\n/).filter(l => l.trim()).length;
         return { questions, skipped: lines - questions.length };
     }
+    await loadXlsx();
     const data = await file.arrayBuffer();
     const workbook = XLSX.read(new Uint8Array(data), { type: 'array' });
     const sheet = workbook.Sheets[workbook.SheetNames[0]];
@@ -2902,7 +3027,7 @@ function renderExamQuestionsView() {
             fragment.appendChild(buildQuestionCardDOM(q, index));
         });
         container.appendChild(fragment);
-        typesetMath(container);
+        typesetProgressively(container, '.exam-q-card');
     }
 }
 
@@ -3025,6 +3150,7 @@ function togglePauseExam() {
     isExamPaused = !isExamPaused;
     updatePauseUI();
     saveActiveExamState();
+    if (isExamPaused) pushExamSession();   // so it can be continued on another device
 }
 
 function updatePauseUI() {
@@ -3160,7 +3286,7 @@ function renderExamSummary() {
 
     const reviewList = document.getElementById('summaryReviewList');
     reviewList.innerHTML = html;
-    typesetMath(reviewList);
+    typesetProgressively(reviewList, ':scope > *');
     reviewList.querySelectorAll('[data-bank]').forEach(btn => {
         btn.onclick = () => toggleBankItem(examQuestions[+btn.dataset.bank]);
     });
@@ -3608,6 +3734,61 @@ window.startApp = async ({ uid }) => {
         document.getElementById('activeSubjectLabel').textContent = activeExamSubject;
     }
 };
+
+// ─── TOOLTIPS: placed on screen, never clipped ───
+(function () {
+    const tip = document.getElementById('appTooltip');
+    let anchor = null;
+    const OPPOSITE = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
+    // Where each area prefers its tip: beside the vertical drawing bar, below bars at the top, above everything else
+    const preferred = el => el.closest('#examInkToolbar') ? 'left'
+        : el.closest('header, #examHeaderTop, #examActiveView .sticky, #progress > div:first-child') ? 'bottom' : 'top';
+
+    function place(el) {
+        const r = el.getBoundingClientRect(), t = tip.getBoundingClientRect();
+        const M = 8, G = 8, W = window.innerWidth, H = window.innerHeight;
+        const fits = {
+            top: r.top - t.height - G >= M, bottom: r.bottom + t.height + G <= H - M,
+            left: r.left - t.width - G >= M, right: r.right + t.width + G <= W - M
+        };
+        let side = preferred(el);
+        if (!fits[side]) side = fits[OPPOSITE[side]] ? OPPOSITE[side] : (['top', 'bottom', 'left', 'right'].find(k => fits[k]) || side);
+        const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
+        let x, y;
+        if (side === 'top' || side === 'bottom') {
+            x = clamp(r.left + r.width / 2 - t.width / 2, M, W - t.width - M);
+            y = side === 'top' ? r.top - t.height - G : r.bottom + G;
+        } else {
+            y = clamp(r.top + r.height / 2 - t.height / 2, M, H - t.height - M);
+            x = side === 'left' ? r.left - t.width - G : r.right + G;
+        }
+        tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    }
+    function show(el) {
+        const text = el.getAttribute('data-tooltip');
+        if (!text) return hide();
+        anchor = el;
+        tip.textContent = text;
+        place(el);
+        tip.classList.add('show');
+    }
+    function hide() { anchor = null; tip.classList.remove('show'); }
+
+    document.addEventListener('mouseover', e => {
+        const el = e.target.closest ? e.target.closest('[data-tooltip]') : null;
+        if (!el) return hide();
+        // the bar beside the drawing area has no hover on touch screens
+        if (el.closest('#examInkToolbar') && window.matchMedia('(hover: none)').matches) return hide();
+        if (el !== anchor) show(el);
+    });
+    document.addEventListener('focusin', e => { const el = e.target.closest && e.target.closest('[data-tooltip]'); if (el && el.matches(':focus-visible')) show(el); });
+    document.addEventListener('focusout', hide);
+    document.addEventListener('mousedown', hide, true);
+    document.addEventListener('keydown', hide, true);
+    window.addEventListener('scroll', hide, true);
+    window.addEventListener('resize', hide);
+    document.addEventListener('mouseleave', hide);
+})();
 document.querySelectorAll('[data-tooltip][title]').forEach(el => el.removeAttribute('title'));
 </script>
 
@@ -3760,9 +3941,9 @@ document.querySelectorAll('[data-tooltip][title]').forEach(el => el.removeAttrib
   });
 
   // ─── Sync status ───
-  const state = { exams: {}, smartRetake: {}, library: {}, edits: {}, failed: false };
+  const state = { exams: {}, smartRetake: {}, library: {}, edits: {}, session: {}, failed: false };
   function paintStatus() {
-    const metas = [state.exams, state.smartRetake, state.library, state.edits];
+    const metas = [state.exams, state.smartRetake, state.library, state.edits, state.session];
     const [kind, label, icon] =
       state.failed ? ["error", "Sync problem", "fa-triangle-exclamation"] :
       !navigator.onLine ? ["offline", "Offline", "fa-cloud-arrow-up"] :
@@ -3829,7 +4010,7 @@ document.querySelectorAll('[data-tooltip][title]').forEach(el => el.removeAttrib
         // An empty offline cache doesn't mean the account is empty
         if (snap.metadata.fromCache && snap.empty && navigator.onLine) return;
         if (snap.docChanges().length || !state[name].delivered) {
-          onData(snap.docs.map(d => ({ id: d.id, data: d.data() })));
+          onData(snap.docs.map(d => ({ id: d.id, data: d.data() })), snap.metadata.fromCache);
         }
         state[name].delivered = true;
       },
@@ -3839,6 +4020,7 @@ document.querySelectorAll('[data-tooltip][title]').forEach(el => el.removeAttrib
     watch("library", docs => window.onCloudLibrary(joinExams(docs)), collection(db, "library"));
     watch("smartRetake", docs => window.onCloudRetake(docs.map(d => ({ ...d.data, id: d.id }))));
     watch("edits", docs => window.onCloudEdits(docs.map(d => ({ ...d.data, id: d.id }))));
+    watch("session", (docs, fromCache) => window.onCloudSession(docs, fromCache));
     paintStatus();
   }
 
@@ -3872,6 +4054,9 @@ document.querySelectorAll('[data-tooltip][title]').forEach(el => el.removeAttrib
       commit(items.map(({ id, ...item }) => ["smartRetake", id, JSON.parse(JSON.stringify(item))]));
     },
     removeRetakeItems: ids => commit(ids.map(id => ["smartRetake", id, null])),
+    // the exam in progress, so a paused exam can be continued on another device
+    saveSession: session => commit([["session", "active", session]]),
+    clearSession: () => commit([["session", "active", null]]),
     saveEdit: (id, content) => commit([["edits", id, { ...content, updatedAt: Date.now() }]]),
     removeEdit: id => commit([["edits", id, null]])
   };
