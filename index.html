@@ -28,7 +28,7 @@
     tailwind.config = { theme: {
         borderRadius: { none:'0', sm:'4px', DEFAULT:'4px', md:'6px', lg:'6px', xl:'6px', '2xl':'6px', full:'9999px' },
         extend: {
-            colors: { ink:tok('ink'), accent:tok('accent'), ok:tok('ok'), warn:tok('warn'), bad:tok('bad'), surface:tok('surface') },
+            colors: { ink:tok('ink'), accent:tok('accent'), surface:tok('surface') },
             fontFamily: { sans:['"IBM Plex Sans"','system-ui','sans-serif'], mono:['"IBM Plex Sans"','system-ui','sans-serif'] }
         } } };
     </script>
@@ -36,10 +36,10 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         /* ─── TOKENS: zinc neutrals and one accent. Light is the default; dark applies only inside the signed-in app.
-           Green, amber and red are kept for meaning only (right/wrong, saving, errors). ─── */
+           No other hues: right and wrong are told apart by check and X marks, not by color. ─── */
         :root {
             color-scheme: light;
-            --ink: 24 24 27; --accent: 30 79 168; --ok: 21 112 66; --warn: 138 84 0; --bad: 180 35 24;
+            --ink: 24 24 27; --accent: 30 79 168;
             --page: 250 250 250; --surface: 255 255 255;
             --bg-deep: rgb(var(--page)); --bg-glass: rgb(var(--surface)); --bg-glass-hover: #f4f4f5; --bg-input: #ffffff;
             --border-subtle: #e4e4e7; --border-highlight: #d4d4d8;
@@ -50,7 +50,7 @@
         }
         :root[data-theme="dark"] {
             color-scheme: dark;
-            --ink: 244 244 245; --accent: 143 180 240; --ok: 86 196 138; --warn: 224 173 78; --bad: 240 128 118;
+            --ink: 244 244 245; --accent: 143 180 240;
             --page: 9 9 11; --surface: 22 22 25;
             --bg-glass-hover: #27272a; --bg-input: #111113;
             --border-subtle: #2c2c31; --border-highlight: #46464d;
@@ -89,6 +89,24 @@
         /* ─── LOGO: one set of letterforms; WIN takes the accent, W is a crown ─── */
         .rw { display: block; fill: var(--text-primary); height: auto; }
         .rw-big { width: min(380px, 100%); }
+        .rw-w, .rw-in { fill: var(--logo-win); }
+        .rw-w, .rw-in, .rw-on { transition: transform .4s ease-out, opacity .25s ease-out; }
+        /* mouse: hover. touch screens have no hover, so a tap toggles .tucked */
+        .rw.tucked .rw-w { transform: translateX(-26px); }
+        .rw.tucked .rw-in { transform: translateX(-150px); opacity: 0; }
+        .rw.tucked .rw-on { transform: translateX(-183px); }
+        @media (hover: hover) {
+            .rw:hover .rw-w { transform: translateX(-26px); }
+            .rw:hover .rw-in { transform: translateX(-150px); opacity: 0; }
+            .rw:hover .rw-on { transform: translateX(-183px); }
+        }
+        .rw-big .rw-w { animation: rwW .7s .35s ease-out backwards; }
+        .rw-big .rw-in { animation: rwIn .7s .35s ease-out backwards; }
+        .rw-big .rw-on { animation: rwOn .7s .35s ease-out backwards; }
+        @keyframes rwW { from { transform: translateX(-26px); } }
+        @keyframes rwIn { from { transform: translateX(-150px); opacity: 0; } }
+        @keyframes rwOn { from { transform: translateX(-183px); } }
+        @media (prefers-reduced-motion: reduce) { .rw-w, .rw-in, .rw-on { transition: none; } .rw-big .rw-w, .rw-big .rw-in, .rw-big .rw-on { animation: none; } }
         .rw-small { flex-shrink: 0; }
         .rw-small.rw-wide { width: 168px; }
         .rw-small.rw-short { display: none; width: 68px; }
@@ -100,19 +118,19 @@
         .action-btn:hover { background: var(--bg-glass-hover); }
         .action-btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
         .action-btn-primary:hover { background: var(--primary); filter: brightness(1.12); }
-        .action-btn-danger { color: rgb(var(--bad)); }
-        .action-btn-danger:hover { background: rgb(var(--bad) / 0.08); border-color: rgb(var(--bad) / 0.4); }
+        .action-btn-danger { color: var(--text-primary); }
+        .action-btn-danger:hover { background: rgb(var(--ink) / 0.08); border-color: rgb(var(--ink) / 0.4); }
         .btn-solid { background: var(--primary); color: #fff; border-radius: var(--radius); }
         .btn-solid:hover { filter: brightness(1.12); }
         .icon-btn-raw { display: inline-flex; align-items: center; justify-content: center; padding: 8px; border: 0; border-radius: var(--radius-sm);
             background: transparent; color: var(--text-muted); font-size: 1rem; cursor: pointer; }
         .icon-btn-raw:hover { color: var(--text-primary); background: var(--bg-glass-hover); }
-        .icon-btn-raw.danger:hover { color: rgb(var(--bad)); }
+        .icon-btn-raw.danger:hover { color: var(--text-primary); }
         .x-btn, .edit-btn { flex-shrink: 0; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
             border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); cursor: pointer; font-size: 0.85rem; }
-        .x-btn:hover, .x-btn:focus-visible { background: rgb(var(--bad) / 0.12); color: rgb(var(--bad)); }
+        .x-btn:hover, .x-btn:focus-visible { background: rgb(var(--ink) / 0.08); color: var(--text-primary); }
         .edit-btn:hover, .edit-btn:focus-visible { background: var(--accent-soft); color: rgb(var(--accent)); }
-        .edit-btn.edited { color: rgb(var(--warn)); }
+        .edit-btn.edited { color: rgb(var(--accent)); }
         .filter-select { border: 1px solid var(--border-highlight); border-radius: var(--radius); padding: 6px 10px; outline: none;
             background: var(--bg-input); color: var(--text-primary); font-weight: 500; font-size: 0.82rem; cursor: pointer; }
         .field { width: 100%; padding: 10px 12px; border-radius: var(--radius); border: 1px solid var(--border-highlight); outline: none;
@@ -124,10 +142,12 @@
 
         /* ─── APP SHELL ─── */
         header { background: var(--bg-glass); border-bottom: 1px solid var(--border-subtle); }
+        ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+        .theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
+        .theme-fading *, .theme-fading *::before, .theme-fading *::after { transition: background-color .3s ease, color .3s ease, border-color .3s ease, fill .3s ease !important; }
         .header-icon-btn { width: 36px; height: 36px; border-radius: var(--radius); display: flex; align-items: center; justify-content: center;
             background: transparent; color: var(--text-muted); cursor: pointer; font-size: 1rem; }
         .header-icon-btn:hover { background: var(--bg-glass-hover); color: var(--text-primary); }
-        .header-sep { width: 1px; height: 16px; margin: 0 8px; background: var(--border-subtle); }
         .nav-btn { width: 100%; display: flex; align-items: center; padding: 8px 12px; border: 0; border-left: 2px solid transparent; border-radius: 0;
             background: transparent; color: var(--text-muted); font-weight: 500; font-size: 0.92rem; text-align: left; cursor: pointer; }
         .nav-btn:hover { color: var(--text-primary); background: var(--bg-glass-hover); }
@@ -144,14 +164,13 @@
         .tab-head h2 { margin: 0; font-size: 1.25rem; font-weight: 600; white-space: nowrap; color: var(--text-primary); }
 
         .sync-chip { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; }
-        .sync-chip[data-state="synced"] i { color: rgb(var(--ok)); }
-        .sync-chip[data-state="saving"] i, .sync-chip[data-state="offline"] i { color: rgb(var(--warn)); }
-        .sync-chip[data-state="error"] i { color: rgb(var(--bad)); }
+        .sync-chip[data-state="synced"] i { color: rgb(var(--accent)); }
+        .sync-chip[data-state="saving"] i, .sync-chip[data-state="offline"] i { color: var(--text-muted); }
+        .sync-chip[data-state="error"] i { color: var(--text-primary); }
         .account-email { margin-left: 10px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; color: var(--text-secondary); }
         @media (max-width: 767px) { .account-email, .sync-chip span { display: none; } .header-icon-btn { min-height: 40px; } }
         @media (max-width: 420px) {
             #appShell > header .header-icon-btn { width: 32px; }
-            #appShell > header .header-sep { display: none; }
             #appShell > header .gap-3 { gap: 4px; }
             #appShell > header .px-4 { padding-left: 10px; padding-right: 10px; }
         }
@@ -197,9 +216,10 @@
             font-family: inherit; font-size: 0.8rem; font-weight: 500; text-align: center; appearance: none; cursor: pointer; }
         .mastery-unassessed { background: transparent; color: var(--text-muted); border-color: var(--border-subtle); }
         .mastery-unassessed:hover { border-color: var(--border-highlight); color: var(--text-primary); }
-        .mastery-high { background: rgb(var(--ok) / 0.08); color: rgb(var(--ok)); border-color: rgb(var(--ok) / 0.3); }
-        .mastery-intermediate, .mastery-low { background: rgb(var(--warn) / 0.08); color: rgb(var(--warn)); border-color: rgb(var(--warn) / 0.3); }
-        .mastery-very { background: rgb(var(--bad) / 0.08); color: rgb(var(--bad)); border-color: rgb(var(--bad) / 0.3); }
+        .mastery-high { background: rgb(var(--accent) / 0.2); color: rgb(var(--accent)); border-color: rgb(var(--accent)); font-weight: 600; }
+        .mastery-intermediate, .mastery-low { background: var(--accent-soft); color: rgb(var(--accent)); border-color: rgb(var(--accent) / 0.3); }
+        .mastery-low { background: transparent; color: var(--text-primary); border-color: rgb(var(--accent) / 0.5); }
+        .mastery-very { background: transparent; color: var(--text-primary); border-color: rgb(var(--ink) / 0.55); border-style: dashed; }
 
         /* ─── STUDY TIMER ─── */
         .timer-fields { display: flex; gap: 32px; padding-bottom: 20px; border-bottom: 1px solid var(--border-subtle); }
@@ -211,7 +231,7 @@
         .stat-value { margin-top: 2px; font-size: 1.4rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text-primary); }
         .timer-ring { width: 100%; padding-top: 16px; border-top: 2px solid var(--border-highlight); transition: border-color var(--ease); }
         .timer-ring.is-running.study-phase { border-top-color: rgb(var(--accent)); }
-        .timer-ring.is-running.rest-phase { border-top-color: rgb(var(--ok)); }
+        .timer-ring.is-running.rest-phase { border-top-color: rgb(var(--ink) / 0.45); }
         #phaseLabel { display: block; font-size: 0.85rem; font-weight: 600; }
         #cycleLabel { display: block; font-size: 0.8rem; color: var(--text-muted); }
         .time-display { font-size: clamp(4.5rem, 11vw, 7rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.04em; color: var(--text-primary); }
@@ -220,8 +240,8 @@
         .timer-btn:hover { background: var(--bg-glass-hover); }
         .btn-start { background: var(--primary); border-color: var(--primary); color: #fff; }
         .btn-start:hover { background: var(--primary); filter: brightness(1.12); }
-        .btn-end { color: rgb(var(--bad)); }
-        .btn-end:hover { background: rgb(var(--bad) / 0.08); border-color: rgb(var(--bad) / 0.4); }
+        .btn-end { color: var(--text-primary); }
+        .btn-end:hover { background: rgb(var(--ink) / 0.08); border-color: rgb(var(--ink) / 0.4); }
         .btn-reset { width: 46px; flex-shrink: 0; padding: 12px 0; color: var(--text-secondary); }
 
         @media (max-width: 639px) { #examHeaderTop .w-px { display: none; } }
@@ -246,7 +266,7 @@
         .bank-empty { padding: 12px 0; font-size: 0.85rem; color: var(--text-muted); }
         .bank-btn { margin-top: 12px; padding: 7px 12px; border-radius: var(--radius); font-size: 0.78rem; font-weight: 600; cursor: pointer; background: transparent; border: 1px solid var(--border-highlight); color: var(--text-secondary); }
         .bank-btn:hover { background: var(--bg-glass-hover); }
-        .bank-btn.in-bank:hover { color: rgb(var(--bad)); border-color: rgb(var(--bad) / 0.4); }
+        .bank-btn.in-bank:hover { color: var(--text-primary); border-color: rgb(var(--ink) / 0.4); }
 
         /* ─── QUESTIONS: separated by rules, not boxed ─── */
         .exam-q-card { padding-bottom: 28px; border-bottom: 1px solid var(--border-subtle); }
@@ -255,22 +275,43 @@
             background: var(--bg-glass); font-size: 0.95rem; cursor: pointer; }
         @media (hover: hover) { .exam-choice:not(.selected, .correct, .incorrect):hover { border-color: var(--border-highlight); background: var(--bg-glass-hover); } }
         .exam-choice.selected { border-color: rgb(var(--accent)); background: var(--accent-soft); box-shadow: inset 2px 0 0 rgb(var(--accent)); }
-        .exam-choice.correct { border-color: rgb(var(--ok)); background: rgb(var(--ok) / 0.1); font-weight: 600; }
-        .exam-choice.incorrect { border-color: rgb(var(--bad)); background: rgb(var(--bad) / 0.1); }
+        .exam-choice.correct { border-color: rgb(var(--accent)); background: var(--accent-soft); font-weight: 600; }
+        .exam-choice.incorrect { border-color: rgb(var(--ink) / 0.55); background: rgb(var(--ink) / 0.05); }
         .exam-choice.disabled { pointer-events: none; opacity: 0.7; }
+        .exam-choice.correct.disabled, .exam-choice.incorrect.disabled { opacity: 1; }
+        .exam-choice .mark { margin-left: auto; align-self: center; color: var(--text-primary); }
+        .exam-choice.correct .mark { color: rgb(var(--accent)); }
         .exam-choice input[type="radio"] { display: none; }
         .conf-btn { padding: 8px 16px; border-radius: var(--radius); font-size: 0.85rem; font-weight: 600; border: 1px solid var(--border-highlight);
             background: transparent; color: var(--text-secondary); cursor: pointer; }
         .conf-btn:hover { background: var(--bg-glass-hover); }
-        .conf-btn.selected-sure { background: rgb(var(--ok) / 0.14); border-color: rgb(var(--ok) / 0.6); color: rgb(var(--ok)); }
-        .conf-btn.selected-unsure { background: rgb(var(--warn) / 0.14); border-color: rgb(var(--warn) / 0.6); color: rgb(var(--warn)); }
+        .conf-btn.selected-sure, .conf-btn.selected-unsure { background: var(--accent-soft); border-color: rgb(var(--accent)); color: rgb(var(--accent)); }
         .exam-explanation { display: none; margin-top: 12px; padding: 4px 0 4px 14px; border-left: 2px solid rgb(var(--accent)); font-size: 0.9rem; color: var(--text-secondary); }
 
+        /* all items at a glance */
+        button.q-pos { padding: 0 6px; height: 34px; border-radius: var(--radius-sm); cursor: pointer; }
+        button.q-pos:hover { background: var(--bg-glass-hover); }
+        .q-pos { font-size: 0.75rem; color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .q-grid-wrap { scroll-margin-top: 64px; }
+        .q-grid-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
+        .q-grid-head h3 { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+        .q-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.75rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+        .q-legend span { display: inline-flex; align-items: center; gap: 6px; }
+        .q-key { width: 10px; height: 10px; border-radius: 2px; }
+        .q-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; }
+        .q-num { height: 36px; border-radius: var(--radius-sm); font-size: 0.8rem; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums; }
+        .q-num, .q-key { border: 1px solid var(--border-highlight); color: var(--text-secondary); background: transparent; }
+        .q-num.done, .q-key.done { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .q-num.unsure, .q-key.unsure { background: rgb(var(--ink) / 0.14); border-color: rgb(var(--ink) / 0.45); color: var(--text-primary); }
+        .q-num.unrated, .q-key.unrated { background: var(--accent-soft); border: 1px dashed rgb(var(--accent)); color: rgb(var(--accent)); }
+        .q-num.unsure::after { content: '?'; margin-left: 1px; }
+        .q-num.current { outline: 2px solid var(--text-primary); outline-offset: 1px; }
+
         .result-badge { padding: 3px 8px; border: 1px solid transparent; border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
-        .badge-sure-correct { background: rgb(var(--ok) / 0.12); color: rgb(var(--ok)); }
-        .badge-unsure-correct { background: rgb(var(--warn) / 0.12); color: rgb(var(--warn)); }
-        .badge-sure-wrong { background: rgb(var(--bad) / 0.12); color: rgb(var(--bad)); }
-        .badge-unsure-wrong { border-color: rgb(var(--bad) / 0.4); color: rgb(var(--bad)); }
+        .badge-sure-correct { background: var(--primary); color: #fff; }
+        .badge-unsure-correct { border-color: rgb(var(--accent) / 0.5); color: rgb(var(--accent)); }
+        .badge-sure-wrong { background: rgb(var(--ink)); color: rgb(var(--surface)); }
+        .badge-unsure-wrong { border-color: rgb(var(--ink) / 0.4); color: var(--text-primary); }
 
         /* ─── DRAWING ON TOP OF THE EXAM ─── */
         #examInkCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 30; pointer-events: none; touch-action: none; }
@@ -282,7 +323,7 @@
         .ink-btn:disabled { opacity: 0.3; pointer-events: none; }
         .ink-btn.small { height: 28px; }
         .ink-btn.small.active, #inkDrawBtn.active, #inkEraseBtn.active, #inkPassBtn.active { background: var(--primary); color: #fff; }
-        .ink-btn.danger { color: rgb(var(--bad)); }
+        .ink-btn.danger { color: var(--text-primary); }
         .ink-sep { width: 20px; height: 1px; margin: 3px 0; background: var(--border-highlight); }
         .ink-flyout { position: absolute; right: calc(100% + 10px); bottom: 0; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--radius); background: var(--bg-glass); border: 1px solid var(--border-highlight); }
         .ink-flyout.hidden { display: none; }
@@ -315,20 +356,24 @@
         .menu-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: var(--radius-sm); font-size: 0.85rem; color: var(--text-primary); cursor: pointer; }
         .menu-item:hover { background: var(--bg-glass-hover); }
         .menu-item i { width: 16px; text-align: center; color: var(--text-muted); }
-        .menu-item.danger, .menu-item.danger i { color: rgb(var(--bad)); }
+        .menu-item.danger, .menu-item.danger i { color: var(--text-primary); }
         @media (max-width: 767px) {
-            /* results filters stay pinned under the header */
-            .mobile-frozen-bar { position: fixed !important; top: 64px !important; left: 0 !important; right: 0 !important; z-index: 48 !important; margin: 0 !important;
-                background: var(--bg-glass) !important; border-bottom: 1px solid var(--border-subtle) !important; }
+            /* results filters stay pinned while you scroll, edge to edge */
+            #summaryFilters { margin: 0 -1rem 1rem; width: auto; padding-left: 1rem; padding-right: 1rem; }
             /* Phones: one slim row from edge to edge */
             .exam-bar-row { gap: 4px; }
             .exam-bar-row .bar-btn { min-width: 32px; height: 34px; padding: 0 8px; }
             #rapidModeNavContainer { gap: 2px; }
-            #rapidModeNavContainer span { font-size: 0.7rem; }
+            #rapidModeNavContainer .q-pos { font-size: 0.7rem; padding: 0 2px; }
             .exam-bar-timer { font-size: 0.95rem; }
             /* thinner frame around the exam, so the questions get the screen */
             body.exam-live:not(.focus-mode) #appShell > div.max-w-7xl { padding: 6px; }
-            body.exam-live:not(.focus-mode) #appShell main { height: calc(100dvh - 78px); }
+            body.exam-live:not(.focus-mode) #appShell main { height: calc(100dvh - 78px); flex: none; }
+            body.focus-mode #appShell main { flex: none; }
+            /* results scroll inside the card too, so the filters can stick */
+            #examMode:has(#examSummaryView:not(.hidden)) #examHeaderTop { display: none; }   /* exam setup controls aren't needed here */
+            #appShell > div.max-w-7xl:has(#examMode.active #examSummaryView:not(.hidden)) { padding: 6px; }
+            #appShell main:has(#examMode.active #examSummaryView:not(.hidden)) { height: calc(100dvh - 78px); min-height: 0; flex: none; }
         }
         @container (max-width: 345px) { .exam-bar-row .bar-btn { min-width: 28px; padding: 0 6px; } }
         @media (max-width: 767px) and (min-height: 560px) {
@@ -376,6 +421,7 @@
 
         /* ─── RECHECK ─── */
         body:not(.is-owner) .edit-btn:not(.mine) { display: none; }
+        .recheck-btn.mine { display: none !important; }
         body.is-owner .recheck-btn { display: none; }
         .recheck-btn { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 6px 4px; border: 0; background: none; color: var(--text-muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
         .recheck-btn:hover { color: rgb(var(--accent)); }
@@ -391,7 +437,7 @@
         .recheck-note { padding-left: 12px; border-left: 2px solid rgb(var(--accent)); white-space: pre-line; overflow-wrap: anywhere; font-size: 0.9rem; }
         #recheckInboxBtn { position: relative; }
         #recheckInboxBtn[hidden] { display: none; }
-        .badge-count { position: absolute; top: 2px; right: 0; min-width: 16px; padding: 0 4px; border-radius: var(--radius-sm); background: rgb(var(--bad)); color: rgb(var(--surface)); font-size: 0.65rem; font-weight: 700; line-height: 16px; }
+        .badge-count { position: absolute; top: 2px; right: 0; min-width: 16px; padding: 0 4px; border-radius: var(--radius-sm); background: var(--primary); color: #fff; font-size: 0.65rem; font-weight: 700; line-height: 16px; }
         .badge-count[hidden] { display: none; }
         #editDialog::backdrop, #aiDialog::backdrop, #recheckDialog::backdrop, #inboxDialog::backdrop { background: rgba(9,9,11,0.6); }
         #editForm, #aiBox { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
@@ -406,10 +452,10 @@
         #editForm textarea:focus, #aiKeyInput:focus { border-color: rgb(var(--accent)); }
         .edit-choice { display: flex; align-items: center; gap: 8px; }
         .edit-choice label { display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-weight: 700; cursor: pointer; }
-        .edit-choice input { width: 18px; height: 18px; accent-color: rgb(var(--ok)); }
+        .edit-choice input { width: 18px; height: 18px; accent-color: rgb(var(--accent)); }
         .edit-actions { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px; margin: 0 -20px -20px; padding: 12px 20px; background: var(--bg-glass); border-top: 1px solid var(--border-subtle); }
         .edit-actions button, .ai-actions button { padding: 9px 16px; border-radius: var(--radius); font-size: 0.85rem; font-weight: 600; cursor: pointer; border: 1px solid var(--border-highlight); background: transparent; color: var(--text-secondary); }
-        .edit-actions #editReset { margin-right: auto; color: rgb(var(--warn)); }
+        .edit-actions #editReset { margin-right: auto; color: var(--text-secondary); }
         .edit-actions #editReset[hidden] { display: none; }
         .edit-actions button[type="submit"], .ai-actions .ai-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
         #aiBox [hidden] { display: none !important; }
@@ -419,10 +465,12 @@
         .ai-steps b { color: var(--text-primary); font-weight: 600; }
         .ai-fine { margin: 0; font-size: 0.75rem; color: var(--text-muted); }
         .ai-line { margin: 0; font-size: 0.95rem; font-weight: 600; }
-        .ai-error { margin: 0; font-size: 0.8rem; color: rgb(var(--bad)); }
+        .ai-error { margin: 0; font-size: 0.8rem; font-weight: 600; color: var(--text-primary); }
         .ai-status { white-space: pre-line; padding: 4px 0 4px 12px; border-left: 2px solid rgb(var(--accent)); font-size: 0.85rem; color: var(--text-primary); }
-        .ai-status.ai-ok { border-left-color: rgb(var(--ok)); }
-        .ai-status.ai-err { border-left-color: rgb(var(--bad)); }
+        .ai-status.ai-ok { border-left-color: rgb(var(--accent)); }
+        .ai-status.ai-err { border-left-color: rgb(var(--ink)); }
+        .ai-status.ai-ok::before { content: '\2713\00a0\00a0'; }
+        .ai-status.ai-err::before, .ai-error:not(:empty)::before, #loginError:not(:empty)::before { content: '\2715\00a0\00a0'; }
         .ai-topics { margin: 0; padding-left: 1.2rem; list-style: decimal; max-height: 150px; overflow-y: auto; font-size: 0.8rem; color: var(--text-secondary); }
         .ai-topics:empty { display: none; }
         .ai-help summary { cursor: pointer; font-size: 0.8rem; color: rgb(var(--accent)); }
@@ -460,7 +508,7 @@
         .auth-submit { width: 100%; margin-top: 4px; padding: 11px; border-radius: var(--radius); border: 1px solid var(--primary); cursor: pointer; font-weight: 600; font-size: 0.95rem; color: #fff; background: var(--primary); }
         .auth-submit:hover { filter: brightness(1.12); }
         .auth-submit:disabled { opacity: 0.6; cursor: wait; }
-        #loginError { margin: 12px 0 0; padding-left: 10px; border-left: 2px solid rgb(var(--bad)); font-size: 0.85rem; color: rgb(var(--bad)); }
+        #loginError { margin: 12px 0 0; padding-left: 10px; border-left: 2px solid rgb(var(--ink)); font-size: 0.85rem; font-weight: 600; color: var(--text-primary); }
         #loginError:empty { display: none; }
         .auth-link { display: block; margin: 12px 0 0; border: 0; background: none; color: rgb(var(--accent)); font-size: 0.85rem; cursor: pointer; }
         .auth-link:hover { text-decoration: underline; }
@@ -534,7 +582,7 @@
 </head>
 <body class="overflow-x-hidden">
 
-<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><g id="rwin"><path d="M32.8 93.3V130H11V30H58.5Q67.8 30 74.5 34Q81.2 38 85 45.2Q88.7 52.3 88.7 61.9Q88.7 72 84.2 79.6Q79.7 87.3 70.5 90.7L90.1 130H65.9L48.4 93.3ZM32.8 75H55.7Q59 75 61.3 73.8Q63.6 72.7 64.9 70.5Q66.2 68.3 66.2 65.1V58.8Q66.2 55.5 64.9 53.4Q63.6 51.2 61.3 50.1Q59 48.9 55.7 48.9H32.8Z"/><g style="fill:var(--logo-win)"><path d="M97.6 36L116.6 36L131.6 84L151.6 40L173.6 40L193.6 84L208.6 36L227.6 36L203.6 108L185.6 108L162.6 62L139.6 108L121.6 108ZM97.6 27a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0-19 0ZM153.1 30a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0-19 0ZM208.6 27a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0-19 0ZM119.6 115h86v15h-86Z"/><path d="M285.3 130H237.7V112.7H250.6V47.3H237.7V30H285.3V47.3H272.4V112.7H285.3ZM360.4 130 333 82.7 323.4 62.7H323V130H302.5V30H326.3L353.6 77.3L363.2 97.3H363.7V30H384.1V130Z"/></g></g><g id="rwonline"><path d="M481.3 131.7Q468.1 131.7 458.2 125.8Q448.2 120 442.8 108.4Q437.3 96.9 437.3 80Q437.3 63 442.8 51.5Q448.2 40 458.2 34.2Q468.1 28.3 481.3 28.3Q494.6 28.3 504.5 34.2Q514.4 40 519.9 51.5Q525.3 63 525.3 80Q525.3 96.9 519.9 108.4Q514.4 120 504.5 125.8Q494.6 131.7 481.3 131.7ZM481.3 112.4Q487.9 112.4 492.6 109.4Q497.2 106.5 499.7 100.9Q502.2 95.3 502.2 87.4V72.6Q502.2 64.5 499.7 59Q497.2 53.5 492.6 50.6Q487.9 47.6 481.3 47.6Q474.9 47.6 470.1 50.6Q465.4 53.5 462.9 59Q460.4 64.5 460.4 72.6V87.4Q460.4 95.3 462.9 100.9Q465.4 106.5 470.1 109.4Q474.9 112.4 481.3 112.4ZM600.4 130 573 82.7 563.4 62.7H563V130H542.5V30H566.3L593.6 77.3L603.2 97.3H603.7V30H624.2V130ZM705.1 130H645.2V30H667V110.7H705.1ZM763.9 130H716.3V112.7H729.2V47.3H716.3V30H763.9V47.3H751V112.7H763.9ZM838.9 130 811.6 82.7 802 62.7H801.5V130H781V30H804.8L832.2 77.3L841.8 97.3H842.2V30H862.7V130ZM951.8 130H883.8V30H951.8V49.3H905.6V69.8H945.2V89H905.6V110.7H951.8Z"/></g></defs></svg>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><clipPath id="rwclip" clipPathUnits="userSpaceOnUse"><rect x="93" y="0" width="900" height="160"/></clipPath></defs></svg>
 
 <div id="bootSplash">
   <div id="bootMessage">Loading RWIN Online…</div>
@@ -542,7 +590,7 @@
 
 <div id="authGate" hidden>
   <main class="lp-wrap">
-    <div class="lp-brand"><svg class="rw rw-big" viewBox="11 14 942 118" role="img" aria-label="RWIN Online"><use href="#rwin"/><use href="#rwonline"/></svg></div>
+    <div class="lp-brand"><svg class="rw rw-big" viewBox="11 14 942 118" role="img" aria-label="RWIN Online"><path d="M32.8 93.3V130H11V30H58.5Q67.8 30 74.5 34Q81.2 38 85 45.2Q88.7 52.3 88.7 61.9Q88.7 72 84.2 79.6Q79.7 87.3 70.5 90.7L90.1 130H65.9L48.4 93.3ZM32.8 75H55.7Q59 75 61.3 73.8Q63.6 72.7 64.9 70.5Q66.2 68.3 66.2 65.1V58.8Q66.2 55.5 64.9 53.4Q63.6 51.2 61.3 50.1Q59 48.9 55.7 48.9H32.8Z"/><g clip-path="url(#rwclip)"><g class="rw-w"><path d="M97.6 36L116.6 36L131.6 84L151.6 40L173.6 40L193.6 84L208.6 36L227.6 36L203.6 108L185.6 108L162.6 62L139.6 108L121.6 108ZM97.6 27a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0-19 0ZM153.1 30a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0-19 0ZM208.6 27a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0-19 0ZM119.6 115h86v15h-86Z"/></g><g class="rw-in"><path d="M285.3 130H237.7V112.7H250.6V47.3H237.7V30H285.3V47.3H272.4V112.7H285.3ZM360.4 130 333 82.7 323.4 62.7H323V130H302.5V30H326.3L353.6 77.3L363.2 97.3H363.7V30H384.1V130Z"/></g></g><g class="rw-on"><path d="M481.3 131.7Q468.1 131.7 458.2 125.8Q448.2 120 442.8 108.4Q437.3 96.9 437.3 80Q437.3 63 442.8 51.5Q448.2 40 458.2 34.2Q468.1 28.3 481.3 28.3Q494.6 28.3 504.5 34.2Q514.4 40 519.9 51.5Q525.3 63 525.3 80Q525.3 96.9 519.9 108.4Q514.4 120 504.5 125.8Q494.6 131.7 481.3 131.7ZM481.3 112.4Q487.9 112.4 492.6 109.4Q497.2 106.5 499.7 100.9Q502.2 95.3 502.2 87.4V72.6Q502.2 64.5 499.7 59Q497.2 53.5 492.6 50.6Q487.9 47.6 481.3 47.6Q474.9 47.6 470.1 50.6Q465.4 53.5 462.9 59Q460.4 64.5 460.4 72.6V87.4Q460.4 95.3 462.9 100.9Q465.4 106.5 470.1 109.4Q474.9 112.4 481.3 112.4ZM600.4 130 573 82.7 563.4 62.7H563V130H542.5V30H566.3L593.6 77.3L603.2 97.3H603.7V30H624.2V130ZM705.1 130H645.2V30H667V110.7H705.1ZM763.9 130H716.3V112.7H729.2V47.3H716.3V30H763.9V47.3H751V112.7H763.9ZM838.9 130 811.6 82.7 802 62.7H801.5V130H781V30H804.8L832.2 77.3L841.8 97.3H842.2V30H862.7V130ZM951.8 130H883.8V30H951.8V49.3H905.6V69.8H945.2V89H905.6V110.7H951.8Z"/></g></svg></div>
     <section class="lp-hero">
       <div>
         <h1><span class="win">WIN</span> the ECE board exam.</h1>
@@ -690,23 +738,9 @@
                 <button onclick="toggleSidebar()" class="md:hidden text-[var(--text-secondary)] hover:text-ink p-2 -ml-2 transition-colors" data-tooltip="Menu" aria-label="Menu">
                     <i class="fa-solid fa-bars text-xl"></i>
                 </button>
-                <svg class="rw rw-small rw-wide" viewBox="11 14 942 118" role="img" aria-label="RWIN Online"><use href="#rwin"/><use href="#rwonline"/></svg><svg class="rw rw-small rw-short" viewBox="11 14 375 118" role="img" aria-label="RWIN"><use href="#rwin"/></svg>
+                <svg class="rw rw-small rw-wide" viewBox="11 14 942 118" role="img" aria-label="RWIN Online"><path d="M32.8 93.3V130H11V30H58.5Q67.8 30 74.5 34Q81.2 38 85 45.2Q88.7 52.3 88.7 61.9Q88.7 72 84.2 79.6Q79.7 87.3 70.5 90.7L90.1 130H65.9L48.4 93.3ZM32.8 75H55.7Q59 75 61.3 73.8Q63.6 72.7 64.9 70.5Q66.2 68.3 66.2 65.1V58.8Q66.2 55.5 64.9 53.4Q63.6 51.2 61.3 50.1Q59 48.9 55.7 48.9H32.8Z"/><g clip-path="url(#rwclip)"><g class="rw-w"><path d="M97.6 36L116.6 36L131.6 84L151.6 40L173.6 40L193.6 84L208.6 36L227.6 36L203.6 108L185.6 108L162.6 62L139.6 108L121.6 108ZM97.6 27a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0-19 0ZM153.1 30a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0-19 0ZM208.6 27a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0-19 0ZM119.6 115h86v15h-86Z"/></g><g class="rw-in"><path d="M285.3 130H237.7V112.7H250.6V47.3H237.7V30H285.3V47.3H272.4V112.7H285.3ZM360.4 130 333 82.7 323.4 62.7H323V130H302.5V30H326.3L353.6 77.3L363.2 97.3H363.7V30H384.1V130Z"/></g></g><g class="rw-on"><path d="M481.3 131.7Q468.1 131.7 458.2 125.8Q448.2 120 442.8 108.4Q437.3 96.9 437.3 80Q437.3 63 442.8 51.5Q448.2 40 458.2 34.2Q468.1 28.3 481.3 28.3Q494.6 28.3 504.5 34.2Q514.4 40 519.9 51.5Q525.3 63 525.3 80Q525.3 96.9 519.9 108.4Q514.4 120 504.5 125.8Q494.6 131.7 481.3 131.7ZM481.3 112.4Q487.9 112.4 492.6 109.4Q497.2 106.5 499.7 100.9Q502.2 95.3 502.2 87.4V72.6Q502.2 64.5 499.7 59Q497.2 53.5 492.6 50.6Q487.9 47.6 481.3 47.6Q474.9 47.6 470.1 50.6Q465.4 53.5 462.9 59Q460.4 64.5 460.4 72.6V87.4Q460.4 95.3 462.9 100.9Q465.4 106.5 470.1 109.4Q474.9 112.4 481.3 112.4ZM600.4 130 573 82.7 563.4 62.7H563V130H542.5V30H566.3L593.6 77.3L603.2 97.3H603.7V30H624.2V130ZM705.1 130H645.2V30H667V110.7H705.1ZM763.9 130H716.3V112.7H729.2V47.3H716.3V30H763.9V47.3H751V112.7H763.9ZM838.9 130 811.6 82.7 802 62.7H801.5V130H781V30H804.8L832.2 77.3L841.8 97.3H842.2V30H862.7V130ZM951.8 130H883.8V30H951.8V49.3H905.6V69.8H945.2V89H905.6V110.7H951.8Z"/></g></svg><svg class="rw rw-small rw-short" viewBox="11 14 375 118" role="img" aria-label="RWIN"><path d="M32.8 93.3V130H11V30H58.5Q67.8 30 74.5 34Q81.2 38 85 45.2Q88.7 52.3 88.7 61.9Q88.7 72 84.2 79.6Q79.7 87.3 70.5 90.7L90.1 130H65.9L48.4 93.3ZM32.8 75H55.7Q59 75 61.3 73.8Q63.6 72.7 64.9 70.5Q66.2 68.3 66.2 65.1V58.8Q66.2 55.5 64.9 53.4Q63.6 51.2 61.3 50.1Q59 48.9 55.7 48.9H32.8Z"/><g clip-path="url(#rwclip)"><g class="rw-w"><path d="M97.6 36L116.6 36L131.6 84L151.6 40L173.6 40L193.6 84L208.6 36L227.6 36L203.6 108L185.6 108L162.6 62L139.6 108L121.6 108ZM97.6 27a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0-19 0ZM153.1 30a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0-19 0ZM208.6 27a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0-19 0ZM119.6 115h86v15h-86Z"/></g><g class="rw-in"><path d="M285.3 130H237.7V112.7H250.6V47.3H237.7V30H285.3V47.3H272.4V112.7H285.3ZM360.4 130 333 82.7 323.4 62.7H323V130H302.5V30H326.3L353.6 77.3L363.2 97.3H363.7V30H384.1V130Z"/></g></g></svg>
             </div>
             <div class="flex items-center gap-1">
-                <input type="file" id="batchExtractorInput" multiple accept=".html,.htm" class="hidden" onchange="handleBatchExtraction(event)">
-                <button onclick="document.getElementById('batchExtractorInput').click()" class="header-icon-btn" data-tooltip="Convert HTML exams to .txt" aria-label="Convert HTML exams to .txt">
-                    <i class="fa-solid fa-file-code"></i>
-                </button>
-                
-                <div class="header-sep"></div>
-
-                <button onclick="openExportModal()" class="header-icon-btn" data-tooltip="Export backup" aria-label="Export backup">
-                                       <i class="fa-solid fa-file-arrow-down"></i>
-                </button>
-                <button onclick="openImportModal()" class="header-icon-btn" data-tooltip="Import backup" aria-label="Import backup">
-                                        <i class="fa-solid fa-file-arrow-up"></i>
-                </button>
-                <div class="header-sep"></div>
                 <button id="recheckInboxBtn" type="button" class="header-icon-btn" onclick="openInbox()" aria-label="Recheck requests" data-tooltip="Recheck requests" hidden><i class="fa-solid fa-flag"></i><span id="recheckCount" class="badge-count" hidden></span></button>
                 <span id="syncStatus" class="sync-chip" role="status" aria-live="polite"><i class="fa-solid fa-cloud"></i><span></span></span>
                 <span id="currentUserEmail" class="account-email"></span>
@@ -867,7 +901,7 @@
                         <div class="w-px h-5 bg-ink/10"></div>
 
                         <!-- Rapid Mode Toggle -->
-                        <label class="flex items-center gap-2 cursor-pointer text-xs font-medium text-ink hover:text-ink select-none" data-tooltip="One question at a time, answer shown after each">
+                        <label class="flex items-center gap-2 cursor-pointer text-xs font-medium text-ink hover:text-ink select-none" data-tooltip="Shows the answer after each question">
                             <input type="checkbox" id="rapidModeToggle" class="accent-accent w-3.5 h-3.5 rounded cursor-pointer" onchange="toggleRapidModeSetting(this.checked)">
                                                        <span>Rapid mode</span>
                         </label>
@@ -939,15 +973,14 @@
 
                         <div class="relative">
                             <button type="button" onclick="toggleInkFlyout('inkColorFlyout')" class="ink-btn" aria-label="Color">
-                                <span id="inkColorDot" class="block w-4 h-4 rounded-sm border border-[var(--border-subtle)]" style="background:#fbbf24"></span>
+                                <span id="inkColorDot" class="block w-4 h-4 rounded-sm border border-[var(--border-subtle)]" style="background:#2f63bf"></span>
                             </button>
                             <div id="inkColorFlyout" class="ink-flyout hidden">
-                                <button type="button" class="ink-swatch active" style="background:#fbbf24" data-ink-color="#fbbf24" onclick="setInkColor('#fbbf24')" aria-label="Yellow"></button>
-                                <button type="button" class="ink-swatch" style="background:#f87171" data-ink-color="#f87171" onclick="setInkColor('#f87171')" aria-label="Red"></button>
-                                <button type="button" class="ink-swatch" style="background:#10d88a" data-ink-color="#10d88a" onclick="setInkColor('#10d88a')" aria-label="Green"></button>
-                                <button type="button" class="ink-swatch" style="background:#60a5fa" data-ink-color="#60a5fa" onclick="setInkColor('#60a5fa')" aria-label="Blue"></button>
-                                <button type="button" class="ink-swatch" style="background:#f8fafc" data-ink-color="#f8fafc" onclick="setInkColor('#f8fafc')" aria-label="White (black in light mode)"></button>
-                                <input type="color" id="inkColorInput" value="#fbbf24" onchange="setInkColor(this.value); this.blur()" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0" aria-label="Custom color">
+                                <button type="button" class="ink-swatch active" style="background:#2f63bf" data-ink-color="#2f63bf" onclick="setInkColor('#2f63bf')" aria-label="Blue"></button>
+                                <button type="button" class="ink-swatch" style="background:#8fb4f0" data-ink-color="#8fb4f0" onclick="setInkColor('#8fb4f0')" aria-label="Light blue"></button>
+                                <button type="button" class="ink-swatch" style="background:#71717a" data-ink-color="#71717a" onclick="setInkColor('#71717a')" aria-label="Gray"></button>
+                                <button type="button" class="ink-swatch" style="background:var(--text-primary)" data-ink-color="#f8fafc" onclick="setInkColor('#f8fafc')" aria-label="Black (white in dark mode)"></button>
+                                <input type="color" id="inkColorInput" value="#2f63bf" onchange="setInkColor(this.value); this.blur()" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0" aria-label="Custom color">
                             </div>
                         </div>
                         <div class="relative">
@@ -1006,7 +1039,7 @@
                 </div>
 
                 <!-- Enhanced Post-Exam Review & Matrix Filtering Screen -->
-                <div id="examSummaryView" class="hidden px-4 sm:px-6 md:px-10 pt-28 md:pt-8 pb-12 max-w-5xl mx-auto w-full">
+                <div id="examSummaryView" class="hidden px-4 sm:px-6 md:px-10 pt-5 md:pt-8 pb-12 max-w-5xl mx-auto w-full">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                         <div>
                             <h2 class="text-2xl sm:text-3xl font-bold text-ink mb-1" id="summaryScoreText">Score: 0 / 0</h2>
@@ -1017,7 +1050,7 @@
                         </div>
                     </div>
 
-                    <div class="mobile-frozen-bar md:sticky md:top-0 z-40 bg-surface py-2 px-3 md:px-0 mb-6 border-b border-[var(--border-subtle)] flex flex-wrap gap-1 w-full box-border" id="summaryFilters">
+                    <div class="sticky top-0 z-40 bg-surface py-2 px-3 md:px-0 mb-6 border-b border-[var(--border-subtle)] flex flex-wrap gap-1 w-full box-border" id="summaryFilters">
                         <button class="filter-btn active px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md bg-ink/10 text-ink" data-filter="all">All</button>
                         <button class="filter-btn px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md text-[var(--text-secondary)] hover:bg-ink/5" data-filter="sure-correct">Correct, sure</button>
                         <button class="filter-btn px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md text-[var(--text-secondary)] hover:bg-ink/5" data-filter="unsure-correct">Correct, not sure</button>
@@ -1059,30 +1092,6 @@
         <div class="flex justify-end gap-3">
             <button onclick="closeAddTopicModal()" class="action-btn">Cancel</button>
             <button onclick="confirmAddTopic()" class="action-btn action-btn-primary">Add</button>
-        </div>
-    </div>
-</div>
-
-<div id="exportModal" class="hidden fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4">
-    <div class="modal-box w-full max-w-lg">
-        <h3 class="text-lg font-semibold text-ink mb-2">Export backup</h3>
-        <p class="text-sm text-[var(--text-muted)] mb-4">Download your progress as a .txt file.</p>
-        <div class="flex justify-end gap-3 mt-4">
-            <button onclick="closeExportModal()" class="action-btn">Cancel</button>
-            <button onclick="exportDataToFile()" class="action-btn action-btn-primary">Download</button>
-        </div>
-    </div>
-</div>
-
-<div id="importModal" class="hidden fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4">
-    <div class="modal-box w-full max-w-lg">
-        <h3 class="text-lg font-semibold text-ink mb-4">Import backup</h3>
-        <div class="mb-6">
-            <input type="file" id="importFileInput" accept=".txt" aria-label="Backup file" class="w-full p-2 rounded-md border border-dashed border-[var(--border-highlight)] text-sm text-[var(--text-secondary)] cursor-pointer">
-        </div>
-        <div class="flex justify-end gap-3">
-            <button onclick="closeImportModal()" class="action-btn">Cancel</button>
-            <button onclick="processImportFile()" class="action-btn action-btn-primary">Restore</button>
         </div>
     </div>
 </div>
@@ -1136,10 +1145,30 @@
         root.dataset.theme = next;
         window.dispatchEvent(new Event('resize'));   // repaints the exam ink
     }
+    let fade;
     btn.addEventListener('click', () => {
-        pref = pref === 'dark' ? 'light' : 'dark';
-        try { localStorage.setItem('rwinTheme', pref); } catch (e) {}
-        apply();
+        const flip = () => {
+            pref = pref === 'dark' ? 'light' : 'dark';
+            try { localStorage.setItem('rwinTheme', pref); } catch (e) {}
+            apply();
+        };
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return flip();
+        if (!document.startViewTransition) {
+            root.classList.add('theme-fading');
+            flip();
+            clearTimeout(fade);
+            fade = setTimeout(() => root.classList.remove('theme-fading'), 350);
+            return;
+        }
+        const r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+        const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        root.classList.add('theme-switching');
+        const transition = document.startViewTransition(flip);
+        transition.ready.then(() => root.animate(
+            { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+            { duration: 500, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' }
+        )).catch(() => {});
+        transition.finished.finally(() => root.classList.remove('theme-switching'));
     });
     const watch = new MutationObserver(apply);
     watch.observe(shell, { attributes: true, attributeFilter: ['style'] });
@@ -1202,11 +1231,140 @@
 // Everything kept in the browser is prefixed with the signed-in user's id,
 // so two accounts on one device never see each other's progress.
 let userPrefix = '';
+// what follows the account to other devices (see PROGRESS SYNC)
+const SYNCED_SETTINGS = { studyMinutes: 'eceStudyInput', restMinutes: 'eceRestInput', examMinutes: 'eceExamDurationMinutes' };
+const SYNCED_KEYS = new Set(['eceMasteryTracker', 'eceTopicsTracker', 'eceExamHistory', 'eceTimerState', ...Object.values(SYNCED_SETTINGS)]);
+let cloudProgress;             // the account's saved progress: undefined until the cloud answers
+let cloudProgressConfirmed = false;
+let progressBlocked = false;
+let progressQueued = null;
+
 const userStore = {
     getItem: k => localStorage.getItem(userPrefix + k),
-    setItem: (k, v) => localStorage.setItem(userPrefix + k, v),
-    removeItem: k => localStorage.removeItem(userPrefix + k)
+    setItem: (k, v) => { localStorage.setItem(userPrefix + k, v); if (SYNCED_KEYS.has(k)) queueProgressSync(); },
+    removeItem: k => { localStorage.removeItem(userPrefix + k); if (SYNCED_KEYS.has(k)) queueProgressSync(); }
 };
+
+// ─── PROGRESS SYNC: ratings, added topics, past scores, study timer ─────────
+// One cloud record per account. eceSync remembers what this device last had ("seen") and which
+// entries it changed that the cloud hasn't confirmed yet ("dirty"). Dirty entries win; everything
+// else follows the cloud, so edits, resets and clears carry over from any device.
+const PROGRESS_GROUPS = ['ratings', 'topics', 'history', 'settings', 'timer'];
+
+function queueProgressSync() {
+    clearTimeout(progressQueued);
+    progressQueued = setTimeout(syncProgress, 400);
+}
+
+function readStored(key, fallback) {
+    try { return JSON.parse(userStore.getItem(key)) ?? fallback; } catch { return fallback; }
+}
+
+const sameValue = (a, b) => {
+    const stable = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x)
+        ? Object.fromEntries(Object.keys(x).sort().map(n => [n, x[n]])) : x);
+    return stable(a) === stable(b);
+};
+
+function localProgress() {
+    const timer = readStored('eceTimerState', null);
+    const settings = {};
+    for (const [name, key] of Object.entries(SYNCED_SETTINGS)) {
+        const v = userStore.getItem(key);
+        if (v !== null) settings[name] = String(v);
+    }
+    let totals = {};
+    if (timer) {
+        const { isStudyPhase, timeRemaining, cycleCount, sessionStudySeconds, sessionStarted } = timer;
+        totals = { totals: JSON.parse(JSON.stringify({ isStudyPhase, timeRemaining, cycleCount, sessionStudySeconds, sessionStarted })) };
+    }
+    return {
+        ratings: readStored('eceMasteryTracker', {}),
+        topics: Object.fromEntries(progressData.filter(t => String(t.id).startsWith('topic_custom_')).map(({ id, ...t }) => [id, t])),
+        history: Object.fromEntries(getExamHistory().map(entry => [entry.date, entry])),
+        settings,
+        timer: timer?.isRunning ? null : totals      // a running timer belongs to this device until it stops
+    };
+}
+
+// first time this device meets the account: keep what both have; where they differ, prefer the fuller one
+function firstMeeting(group, mine, theirs) {
+    if (theirs === undefined) return mine;
+    if (mine === undefined) return theirs;
+    if (group === 'ratings' && theirs === 'Unassessed') return mine;
+    if (group === 'timer' && (mine.sessionStudySeconds || 0) > (theirs.sessionStudySeconds || 0)) return mine;
+    return theirs;
+}
+
+function syncProgress() {
+    clearTimeout(progressQueued); progressQueued = null;
+    if (cloudProgress === undefined || progressBlocked || !userPrefix) return;
+    const state = cloudProgress ? readStored('eceSync', null) : null;   // no cloud record yet: upload everything
+    const local = localProgress();
+    const next = { seen: {}, dirty: {} };
+    const changes = {}, incoming = {}, changed = new Set();
+    for (const group of PROGRESS_GROUPS) {
+        const mine = local[group], theirs = cloudProgress?.[group] || {};
+        const seen = state?.seen[group] || {}, dirty = new Set(state?.dirty[group]);
+        if (!mine) { next.seen[group] = seen; next.dirty[group] = [...dirty]; continue; }
+        if (state) new Set([...Object.keys(mine), ...Object.keys(seen)]).forEach(k => { if (!sameValue(mine[k], seen[k])) dirty.add(k); });
+        const merged = {};
+        for (const k of new Set([...Object.keys(mine), ...Object.keys(theirs), ...dirty])) {
+            const value = dirty.has(k) ? mine[k] : state ? theirs[k] : firstMeeting(group, mine[k], theirs[k]);
+            if (value !== undefined) merged[k] = value;
+            if (!sameValue(value, theirs[k])) {
+                (changes[group] ||= {})[k] = value === undefined ? null : value;
+                dirty.add(k);
+            } else if (cloudProgressConfirmed) dirty.delete(k);
+            if (!sameValue(value, mine[k])) changed.add(group);
+        }
+        incoming[group] = merged;
+        next.seen[group] = merged;
+        next.dirty[group] = [...dirty];
+    }
+    userStore.setItem('eceSync', JSON.stringify(next));
+    if (changed.size) applyProgress(incoming, changed);
+    if (Object.keys(changes).length) window.cloudSync.saveProgress(changes);
+}
+
+function applyProgress(data, changed) {
+    if (changed.has('ratings')) userStore.setItem('eceMasteryTracker', JSON.stringify(data.ratings));
+    if (changed.has('topics')) {
+        progressData = progressData.filter(t => !String(t.id).startsWith('topic_custom_'))
+            .concat(Object.keys(data.topics).sort().map(id => ({ id, ...data.topics[id] })));
+        userStore.setItem('eceTopicsTracker', JSON.stringify(progressData));
+    }
+    if (changed.has('ratings') || changed.has('topics')) renderProgress();
+    if (changed.has('history')) {
+        userStore.setItem('eceExamHistory', JSON.stringify(Object.values(data.history).sort((a, b) => String(b.date).localeCompare(String(a.date)))));
+        renderExamHistoryList();
+    }
+    if (changed.has('settings')) {
+        const inputs = { studyMinutes: 'inputStudy', restMinutes: 'inputRest', examMinutes: 'examDurationInput' };
+        for (const [name, key] of Object.entries(SYNCED_SETTINGS)) {
+            if (data.settings[name] === undefined) continue;
+            userStore.setItem(key, data.settings[name]);
+            const input = document.getElementById(inputs[name]);
+            if (input) input.value = data.settings[name];
+        }
+    }
+    if (changed.has('timer') && data.timer.totals && !isRunning) {
+        userStore.setItem('eceTimerState', JSON.stringify({ ...data.timer.totals, isRunning: false, lastSaved: Date.now() }));
+        loadTimerState();
+        document.getElementById('btnStart').style.display = '';
+        document.getElementById('btnPause').style.display = 'none';
+        document.getElementById('btnEnd').style.display = sessionStarted ? '' : 'none';
+    }
+}
+
+window.onCloudProgress = (data, fromCache, pending) => {
+    if (!data && fromCache) return;            // an empty offline cache doesn't mean the account is empty
+    cloudProgress = data || null;
+    cloudProgressConfirmed = !fromCache && !pending;
+    syncProgress();
+};
+window.onProgressRefused = () => { progressBlocked = true; };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && progressQueued) syncProgress(); });
 
     // ─── HOVER NOTES TOOLTIP LOGIC ────────────────────────────────────────────────
 let notesAbortController = null;
@@ -1222,20 +1380,23 @@ let examsLoaded = false;
 let retakeLoaded = false;
 
 window.onCloudExams = list => {
-    ownExams = list; examsLoaded = true;
+    ownExams = list; examsLoaded = true; ownIds = null;
     cloudExams = sharedExams.concat(ownExams);
     renderAvailableExams();
+    refreshEditButtons();
 };
 window.onCloudLibrary = list => {
-    sharedIds = null;
+    sharedIds = ownIds = null;
     sharedExams = list.map(e => ({ ...e, shared: true }));
     cloudExams = sharedExams.concat(ownExams);
     renderAvailableExams();
+    refreshEditButtons();
 };
 window.onCloudRetake = list => {
-    cloudRetake = list; retakeLoaded = true;
+    cloudRetake = list; retakeLoaded = true; ownIds = null;
     renderRetakeBank();
     refreshBankButtons();
+    refreshEditButtons();
 };
 
 function showToast(message, action) {
@@ -1382,7 +1543,8 @@ function toggleBankItem(q) {
 function removeRetakeFromExam(index) {
     if (isExamPaused || !isRetakeMode) return;
     if (!confirm('Remove this item from Smart Retake?')) return;
-    removeFromRetake(examQuestions[index], activeExamSubject);
+    const removed = examQuestions[index];
+    removeFromRetake(removed, activeExamSubject);
     [examQuestions, examUserAnswers, examConfidence, examRapidRevealed].forEach(a => a.splice(index, 1));
 
     if (!examQuestions.length) {
@@ -1395,7 +1557,8 @@ function removeRetakeFromExam(index) {
     currentRapidIndex = Math.min(currentRapidIndex, examQuestions.length - 1);
     const area = document.getElementById('examMainArea');
     const top = area.scrollTop;
-    resetExamInk();
+    if (isRapidMode) resetExamInk();
+    else { inkPages.delete(removed); showInkPage(examQuestions[currentRapidIndex]); }
     renderExamQuestionsView();
     area.scrollTop = top;
     saveActiveExamState();
@@ -1406,6 +1569,7 @@ function removeRetakeFromExam(index) {
 // can edit, and the owner's correction applies to everyone. The Firestore rules enforce both.
 let isOwner = false;
 let sharedIds = null;         // ids of every shared-exam question, built when first needed
+let ownIds = null;            // ids of this account's own questions, likewise
 let corrections = new Map();  // question id -> the corrected version everyone sees
 let cloudEdits = new Map();   // the owner's earlier personal edits; ignored for everyone else
 const LETTERS = 'ABCD';
@@ -1416,17 +1580,34 @@ const contentOf = q => ({
     answer: String(q.answer || 'A').trim().toUpperCase(), explanation: q.explanation || ''
 });
 
-// AI practice exams belong to whoever generated them, so that person can edit them (only for themselves).
-// A question that is also in a shared exam never counts.
-function isAiQuestion(q) {
-    if (!q || !/_weakpoints\d+$/.test(q.topic || '')) return false;
+// A question is yours to edit when it comes from your own exams (imported or AI practice)
+// and is not also in a shared exam. Your change is seen only by you.
+function isMine(q) {
+    if (!q || q.editKey) return false;    // editKey marks a question opened from a recheck request
     sharedIds = sharedIds || new Set(sharedExams.flatMap(e => e.questions.map(editId)));
-    return !sharedIds.has(editId(q.base || contentOf(q)));
+    if (!ownIds) {
+        const sharedTopics = new Set(sharedExams.flatMap(e => e.questions.map(x => x.topic)));
+        // retake items still count after their exam is deleted, unless they came from a shared exam
+        ownIds = new Set(ownExams.flatMap(e => e.questions)
+            .concat(cloudRetake.filter(i => !sharedTopics.has(i.topic))).map(editId));
+    }
+    const id = editId(q.base || contentOf(q));
+    return ownIds.has(id) && !sharedIds.has(id);
+}
+
+// cards already on screen (an exam restored on reload) catch up when exams arrive
+function refreshEditButtons() {
+    document.querySelectorAll('.edit-btn, .recheck-btn').forEach(btn => {
+        const index = btn.getAttribute('onclick')?.match(/\d+/)?.[0];
+        const q = examQuestions[index];
+        if (!q) return;
+        btn.classList.toggle('mine', isMine(q));
+    });
 }
 
 function withEdit(q) {
     const id = editId(q);
-    const edit = isAiQuestion(q)
+    const edit = isMine(q)
         ? cloudEdits.get(id) || corrections.get(id)
         : corrections.get(id) || (isOwner ? cloudEdits.get(id) : null);
     if (!edit) return q;
@@ -1463,12 +1644,12 @@ let editing = null;   // the question open in the editor
 
 function editButton(q, index) {
     const title = q.base ? 'Edit (corrected)' : 'Edit this question';
-    return `<button type="button" class="edit-btn ${q.base ? 'edited' : ''} ${isAiQuestion(q) ? 'mine' : ''}" onclick="openEditor(${index})" title="${title}" aria-label="Edit item ${index + 1}"><i class="fa-solid fa-pen-to-square"></i></button>`;
+    return `<button type="button" class="edit-btn ${q.base ? 'edited' : ''} ${isMine(q) ? 'mine' : ''}" onclick="openEditor(${index})" title="${title}" aria-label="Edit item ${index + 1}"><i class="fa-solid fa-pen-to-square"></i></button>`;
 }
 
 function openEditor(index) {
     const q = examQuestions[index];
-    if (!q || !(isOwner || isAiQuestion(q))) return;
+    if (!q || !(isOwner || isMine(q))) return;
     const inExam = !document.getElementById('examActiveView').classList.contains('hidden');
     if (inExam && (isExamPaused || (!(isRapidMode && examRapidRevealed[index]) &&
         !confirm('Editing shows the correct answer for this item. Continue?')))) return;
@@ -1477,7 +1658,7 @@ function openEditor(index) {
 
 function showEditor(q) {
     editing = q;
-    document.querySelector('#editDialog .edit-note').textContent = isAiQuestion(q) ? 'Only you see this change.' : 'Everyone sees this correction.';
+    document.querySelector('#editDialog .edit-note').textContent = isMine(q) ? 'Only you see this change.' : 'Everyone sees this correction.';
     const c = contentOf(q);
     document.getElementById('editQuestion').value = toTyped(c.question);
     document.getElementById('editExplanation').value = toTyped(c.explanation);
@@ -1507,7 +1688,7 @@ const correctionFailed = () => showToast("Couldn't save the correction. Check th
 function applyEdit(q, content) {
     const original = q.base || contentOf(q);
     const id = q.editKey || editId(original);
-    const mine = isAiQuestion(q);
+    const mine = isMine(q);
     if (contentSignature(content) === contentSignature(original)) {
         if (!mine) {
             corrections.delete(id);
@@ -1595,13 +1776,13 @@ document.getElementById('editReset').onclick = () => {
     refreshEditedCard(q);
 };
 
-const recheckButton = index => isAiQuestion(examQuestions[index]) ? '' :
-    `<button type="button" class="recheck-btn" onclick="openRecheck(${index})" aria-label="Recheck item ${index + 1}"><i class="fa-regular fa-flag"></i> Recheck this</button>`;
+const recheckButton = index =>
+    `<button type="button" class="recheck-btn ${isMine(examQuestions[index]) ? 'mine' : ''}" onclick="openRecheck(${index})" aria-label="Recheck item ${index + 1}"><i class="fa-regular fa-flag"></i> Recheck this</button>`;
 
 let recheckTarget = null;
 function openRecheck(index) {
     const q = examQuestions[index];
-    if (!q || isAiQuestion(q) || (isExamPaused && !document.getElementById('examActiveView').classList.contains('hidden'))) return;
+    if (!q || isMine(q) || (isExamPaused && !document.getElementById('examActiveView').classList.contains('hidden'))) return;
     recheckTarget = { q, subject: activeExamSubject, fileName: examFileName };
     const quote = document.getElementById('recheckQuestion');
     quote.innerHTML = q.question;
@@ -1680,7 +1861,7 @@ function renderInbox() {
         const item = document.createElement('div');
         item.className = 'recheck-item';
         item.innerHTML = `<div class="recheck-meta"></div><div class="recheck-q">${q.question}</div>
-            <ul>${q.choices.map((c, i) => `<li class="${LETTERS[i] === q.answer ? 'text-ok font-semibold' : ''}">${c}</li>`).join('')}</ul>
+            <ul>${q.choices.map((c, i) => `<li class="${LETTERS[i] === q.answer ? 'text-accent font-semibold' : ''}">${c}${LETTERS[i] === q.answer ? ' <i class="fa-solid fa-check" role="img" aria-label="Correct answer"></i>' : ''}</li>`).join('')}</ul>
             <p class="recheck-note"></p>
             <div class="card-foot"><button type="button" class="action-btn action-btn-primary">Edit question</button><button type="button" class="action-btn">Dismiss</button></div>`;
         item.querySelector('.recheck-meta').textContent =
@@ -1747,92 +1928,6 @@ function toggleSidebar() {
 
 // ─── IMPORT / EXPORT ────────────────────────────────────────────
 const STORAGE_KEYS = ['eceTimerState', 'eceStudyInput', 'eceRestInput', 'eceTopicsTracker', 'eceMasteryTracker', 'eceActiveTab', 'eceExamHistory', 'eceActiveExamSession', 'eceActiveExamQuestions', 'eceExamDurationMinutes'];
-function openExportModal() { document.getElementById('exportModal').classList.remove('hidden'); }
-function closeExportModal() { document.getElementById('exportModal').classList.add('hidden'); }
-function exportDataToFile() {
-    let backup = {};
-    // exam questions never leave the app, so the exam in progress is left out
-    STORAGE_KEYS.filter(k => !k.startsWith('eceActiveExam')).forEach(k => { backup[k] = userStore.getItem(k); });
-    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "text/plain" });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = `ECE-Tracker-Backup-${new Date().toISOString().split('T')[0]}.txt`;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    closeExportModal();
-}
-function openImportModal() { document.getElementById('importFileInput').value = ''; document.getElementById('importModal').classList.remove('hidden'); }
-function closeImportModal() { document.getElementById('importModal').classList.add('hidden'); }
-function processImportFile() {
-    const file = document.getElementById('importFileInput').files[0];
-    if (!file) { alert("Select a backup file."); return; }
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        try {
-            const backup = JSON.parse(e.target.result); let count = 0;
-            STORAGE_KEYS.forEach(k => { if (backup[k] !== undefined) { backup[k] === null ? userStore.removeItem(k) : userStore.setItem(k, backup[k]); count++; } });
-            if (count > 0) { alert("Data restored."); location.reload(); } else { alert("No valid data found."); }
-        } catch (err) { alert("Invalid file format."); }
-    };
-    reader.readAsText(file);
-}
-
-// ─── BATCH HTML EXAM EXTRACTOR ───────────────────────────────────────────────
-async function handleBatchExtraction(event) {
-    const files = event.target.files;
-    if (!files || files.length === 0) return;
-
-    let extractedText = "";
-    let questionCount = 0;
-
-    for (let file of files) {
-        const text = await file.text();
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(text, 'text/html');
-        
-        const rows = doc.querySelectorAll('#tblreview tbody tr[data-id]');
-        rows.forEach(row => {
-            const cells = row.querySelectorAll('td');
-            if (cells.length >= 4) {
-                let questionCell = cells[1].cloneNode(true);
-                let collapseDiv = questionCell.querySelector('.collapse');
-                if (collapseDiv) collapseDiv.remove();
-                let questionText = questionCell.textContent.trim().replace(/\s+/g, ' ');
-
-                let correctAnswer = cells[2].textContent.trim().replace(/\s+/g, ' ');
-                
-                // EXTRACT MY ANSWER: Grab the text from the 4th column (cells[3])
-                let myAnswer = cells[3].textContent.trim().replace(/\s+/g, ' ');
-                
-                let isCorrect = cells[3].querySelector('.text-success') !== null;
-                let resultText = isCorrect ? 'correct' : 'wrong';
-
-                // MODIFIED OUTPUT: question | my answer | correct answer | wrong/correct
-                extractedText += `${questionText}| ${myAnswer}| ${correctAnswer}| ${resultText}\n`;
-                questionCount++;
-            }
-        });
-    }
-
-    if (questionCount === 0) {
-        alert("No questions found in the selected files.");
-        event.target.value = ''; 
-        return;
-    }
-
-    const blob = new Blob([extractedText], { type: "text/plain" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    const dateStr = new Date().toISOString().split('T')[0];
-    a.download = `Extracted_Exams_${dateStr}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    
-    event.target.value = ''; 
-    alert(`Saved ${questionCount} questions to TXT.`);
-}
-
 // ─── TIMER STATE ──────────────────────────────────────────────────────────────
 let isRunning = false; let isStudyPhase = true; let timeRemaining = 60 * 60; let cycleCount = 0; let sessionStudySeconds = 0; let sessionStarted = false; let audioCtx = null;
 const timerBlob = new Blob([`let interval; self.onmessage = function(e) { if (e.data === 'start') { interval = setInterval(() => self.postMessage('tick'), 1000); } else if (e.data === 'stop') { clearInterval(interval); } };`], { type: 'application/javascript' });
@@ -1877,7 +1972,7 @@ function loadTimerState() {
         label.textContent = 'Study phase'; label.style.color = 'rgb(var(--accent))';
     } else {
         ring.classList.remove('study-phase'); ring.classList.add('rest-phase');
-        label.textContent = 'Rest phase'; label.style.color = 'rgb(var(--ok))';
+        label.textContent = 'Rest phase'; label.style.color = 'var(--text-secondary)';
     }
     cycleLabel.textContent = isStudyPhase ? `Cycle ${cycleCount + 1}` : `Rest after cycle ${cycleCount}`;
     updateDisplay(); updateSessionDisplay();
@@ -1908,7 +2003,7 @@ function switchPhase() {
         label.textContent = 'Study phase'; label.style.color = 'rgb(var(--accent))';
     } else {
         ring.classList.remove('study-phase'); ring.classList.add('rest-phase');
-        label.textContent = 'Rest phase'; label.style.color = 'rgb(var(--ok))';
+        label.textContent = 'Rest phase'; label.style.color = 'var(--text-secondary)';
     }
     cycleLabel.textContent = isStudyPhase ? `Cycle ${cycleCount + 1}` : `Rest after cycle ${cycleCount}`;
     updateDisplay(); 
@@ -2419,6 +2514,7 @@ function saveActiveExamState() {
         isExamPaused,
         isRapidMode,
         currentRapidIndex,
+        cardView: true,
         activeExamSubject,
         activeExamId,
         isRetakeMode,
@@ -2528,27 +2624,15 @@ function restoreActiveExamSession() {
         examRemainingSeconds = state.examRemainingSeconds ?? getConfiguredDurationSeconds();
         isExamPaused = !!state.isExamPaused;
         isRapidMode = !!state.isRapidMode;
-        currentRapidIndex = state.currentRapidIndex || 0;
+        currentRapidIndex = Math.max(0, Math.min(state.currentRapidIndex || 0, examQuestions.length - 1));
+        // paused in the old scrolling view: open the last item that was answered
+        if (!isRapidMode && !state.cardView) currentRapidIndex = Math.max(0, examUserAnswers.reduce((last, a, i) => a ? i : last, -1));
         activeExamSubject = state.activeExamSubject || 'MATH';
         activeExamId = state.activeExamId || null;
         isRetakeMode = !!state.isRetakeMode;
 
         switchTab('examMode');
         startExamUI(true);
-
-        // Scroll to last answered question in standard mode
-        if (!isRapidMode) {
-            let lastAnsweredIdx = -1;
-            for (let i = examUserAnswers.length - 1; i >= 0; i--) {
-                if (examUserAnswers[i] !== '') { lastAnsweredIdx = i; break; }
-            }
-            if (lastAnsweredIdx >= 0) {
-                setTimeout(() => {
-                    const card = document.getElementById(`qCard_${lastAnsweredIdx}`);
-                    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }, 250);
-            }
-        }
         return true;
     } catch (e) {
         console.error('Failed to restore exam state:', e);
@@ -2571,7 +2655,7 @@ function renderExamHistoryList() {
             html += `
                 <div class="result-row">
                     <div class="flex flex-col min-w-0"><span class="text-ink font-medium truncate">${exam.fileName}</span><span class="text-xs text-[var(--text-muted)]">${exam.subject || 'UKNW'} · ${date} · ${exam.timeTaken}</span></div>
-                    <div class="flex flex-col items-end shrink-0"><span class="result-pct ${pct >= 70 ? 'text-ok' : pct < 50 ? 'text-bad' : 'text-ink'}">${pct}%</span><span class="text-xs text-[var(--text-muted)]">${exam.score} / ${exam.total}</span></div>
+                    <div class="flex flex-col items-end shrink-0"><span class="result-pct ${pct >= 70 ? 'text-accent' : 'text-ink'}">${pct >= 70 ? '<i class="fa-solid fa-check text-xs mr-1.5" aria-hidden="true"></i>' : pct < 50 ? '<i class="fa-solid fa-xmark text-xs mr-1.5" aria-hidden="true"></i>' : ''}${pct}%</span><span class="text-xs text-[var(--text-muted)]">${exam.score} / ${exam.total}</span></div>
                 </div>`;
         });
     }
@@ -3250,33 +3334,66 @@ function leaveExamChrome() {
 
 function renderExamQuestionsView() {
     const container = document.getElementById('examQuestionsContainer');
-    const rapidNav = document.getElementById('rapidModeNavContainer');
+    const nav = document.getElementById('rapidModeNavContainer');
+    const index = currentRapidIndex;
     container.innerHTML = '';
+    container.appendChild(buildQuestionCardDOM(examQuestions[index], index));
+    if (!isRapidMode) container.appendChild(buildQuestionGrid());
 
-    if (isRapidMode) {
-        rapidNav.classList.remove('hidden');
-        const index = currentRapidIndex;
-        const q = examQuestions[index];
-        const card = buildQuestionCardDOM(q, index);
-        container.appendChild(card);
+    // Rapid mode holds Next until the item is answered; otherwise you can move on and come back
+    const isLast = index === examQuestions.length - 1;
+    const ready = isRapidMode && examRapidRevealed[index];
+    const locked = isRapidMode && !ready;
+    const count = `${index + 1} / ${examQuestions.length}`;
+    nav.classList.remove('hidden');
+    nav.innerHTML = `
+        <button onclick="navigateQuestion(-1)" class="bar-btn" ${index === 0 ? 'disabled' : ''} aria-label="Previous"><i class="fa-solid fa-chevron-left"></i></button>
+        ${isRapidMode
+            ? `<span class="q-pos">${count}</span>`
+            : `<button type="button" class="q-pos" onclick="showQuestionGrid()" aria-label="Item ${index + 1} of ${examQuestions.length}. Show all items">${count}</button>`}
+        <button onclick="${isLast ? 'submitExam()' : 'navigateQuestion(1)'}" class="bar-btn ${ready ? 'ready' : ''}" ${locked ? 'disabled' : ''} aria-label="${isLast ? 'Finish' : 'Next'}"><i class="fa-solid ${isLast ? 'fa-flag-checkered' : 'fa-chevron-right'}"></i></button>
+    `;
+    typesetMath(container);
+}
 
-        const isRevealed = examRapidRevealed[index];
-                const isLast = index === examQuestions.length - 1;
-        rapidNav.innerHTML = `
-            <button onclick="navigateRapidQuestion(-1)" class="bar-btn" ${index === 0 ? 'disabled' : ''} aria-label="Previous"><i class="fa-solid fa-chevron-left"></i></button>
-            <span class="text-xs text-[var(--text-secondary)] whitespace-nowrap">${index + 1} / ${examQuestions.length}</span>
-            <button onclick="${isLast ? 'submitExam()' : 'navigateRapidQuestion(1)'}" class="bar-btn ${isRevealed ? 'ready' : ''}" ${isRevealed ? '' : 'disabled'} aria-label="${isLast ? 'Finish' : 'Next'}"><i class="fa-solid ${isLast ? 'fa-flag-checkered' : 'fa-chevron-right'}"></i></button>
-        `;
-        typesetMath(container);
-    } else {
-        rapidNav.classList.add('hidden');
-        const fragment = document.createDocumentFragment();
-        examQuestions.forEach((q, index) => {
-            fragment.appendChild(buildQuestionCardDOM(q, index));
-        });
-        container.appendChild(fragment);
-        typesetProgressively(container, '.exam-q-card');
-    }
+// ─── ALL ITEMS AT A GLANCE ───
+function itemState(i) {
+    if (!examUserAnswers[i]) return 'blank';
+    if (examConfidence[i] === 'Not Sure') return 'unsure';
+    return examConfidence[i] === 'Sure' ? 'done' : 'unrated';   // unrated: answered, no Sure / Not sure yet
+}
+const ITEM_STATES = { done: 'Answered', unsure: 'Not sure', unrated: 'No Sure / Not sure', blank: 'Blank' };
+
+function buildQuestionGrid() {
+    const section = document.createElement('section');
+    section.id = 'qGrid';
+    section.className = 'q-grid-wrap';
+    section.setAttribute('aria-label', 'All items');
+    section.innerHTML = `<div class="q-grid-head"><h3></h3><div class="q-legend"></div></div>
+        <div class="q-grid">${examQuestions.map((q, i) => `<button type="button" onclick="goToQuestion(${i})">${i + 1}</button>`).join('')}</div>`;
+    paintQuestionGrid(section);
+    return section;
+}
+
+function paintQuestionGrid(section = document.getElementById('qGrid')) {
+    if (!section) return;
+    const counts = { done: 0, unsure: 0, unrated: 0, blank: 0 };
+    section.querySelectorAll('.q-grid button').forEach((btn, i) => {
+        const state = itemState(i);
+        const here = i === currentRapidIndex;
+        counts[state]++;
+        btn.className = `q-num ${state}${here ? ' current' : ''}`;
+        btn.setAttribute('aria-label', `Item ${i + 1}, ${ITEM_STATES[state].toLowerCase()}`);
+        if (here) btn.setAttribute('aria-current', 'true'); else btn.removeAttribute('aria-current');
+    });
+    section.querySelector('h3').textContent = `${examQuestions.length - counts.blank} of ${examQuestions.length} answered`;
+    section.querySelector('.q-legend').innerHTML = Object.entries(ITEM_STATES)
+        .filter(([state]) => counts[state] || state !== 'unrated')
+        .map(([state, label]) => `<span><i class="q-key ${state}"></i>${label} ${counts[state]}</span>`).join('');
+}
+
+function showQuestionGrid() {
+    document.getElementById('qGrid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function buildQuestionCardDOM(q, index) {
@@ -3302,7 +3419,9 @@ function buildQuestionCardDOM(q, index) {
         } else if (letter === selectedLetter) {
             choiceCls += ' selected';
         }
-        html += `<label class="${choiceCls}" onclick="selectChoice(${index}, '${letter}')"><input type="radio" name="eq_${index}" value="${letter}" ${letter === selectedLetter ? 'checked' : ''}><span class="font-medium text-ink">${choiceText}</span></label>`;
+        const mark = !isRevealed ? '' : letter === q.answer ? '<i class="fa-solid fa-check mark" role="img" aria-label="Correct answer"></i>'
+            : letter === selectedLetter ? '<i class="fa-solid fa-xmark mark" role="img" aria-label="Your answer, wrong"></i>' : '';
+        html += `<label class="${choiceCls}" onclick="selectChoice(${index}, '${letter}')"><input type="radio" name="eq_${index}" value="${letter}" ${letter === selectedLetter ? 'checked' : ''}><span class="font-medium text-ink">${choiceText}</span>${mark}</label>`;
     });
 
     html += `</div><div class="flex gap-2" id="confGroup_${index}">
@@ -3310,7 +3429,7 @@ function buildQuestionCardDOM(q, index) {
         <button class="conf-btn flex-1 ${conf === 'Not Sure' ? 'selected-unsure' : ''}" onclick="setConfidence(${index}, 'Not Sure', this)">Not sure</button>
     </div>
     <div id="exp_${index}" class="exam-explanation" style="display:${isRevealed ? 'block' : 'none'};">
-        <div class="font-semibold text-ok mb-1">Correct answer: ${q.answer}</div>
+        <div class="font-semibold text-accent mb-1"><i class="fa-solid fa-check mr-1.5" aria-hidden="true"></i>Correct answer: ${q.answer}</div>
         <strong class="text-ink">Explanation:</strong> ${q.explanation || 'No explanation provided.'}
     </div>
     ${recheckButton(index)}`;
@@ -3319,14 +3438,20 @@ function buildQuestionCardDOM(q, index) {
     return card;
 }
 
-function navigateRapidQuestion(delta) {
-    const nextIdx = currentRapidIndex + delta;
-    if (!isRapidMode || isExamPaused || nextIdx < 0 || nextIdx >= examQuestions.length) return;
-    currentRapidIndex = nextIdx;
-    resetExamInk();
-    saveActiveExamState();
-    renderExamQuestionsView();
+function goToQuestion(index) {
+    if (isExamPaused || index < 0 || index >= examQuestions.length) return;
+    if (index !== currentRapidIndex) {
+        if (isRapidMode) resetExamInk();
+        else switchInkPage(examQuestions[currentRapidIndex], examQuestions[index]);
+        currentRapidIndex = index;
+        saveActiveExamState();
+        renderExamQuestionsView();
+    }
     document.getElementById('examMainArea').scrollTop = 0;
+}
+
+function navigateQuestion(delta) {
+    goToQuestion(currentRapidIndex + delta);
 }
 
 function selectChoice(qIndex, letter) {
@@ -3345,6 +3470,7 @@ function selectChoice(qIndex, letter) {
     });
 
     checkRapidModeReveal(qIndex);
+    paintQuestionGrid();
     saveActiveExamState();
 }
 
@@ -3358,6 +3484,7 @@ function setConfidence(qIndex, confLevel, btnObj) {
     btnObj.classList.add(confLevel === 'Sure' ? 'selected-sure' : 'selected-unsure');
 
     checkRapidModeReveal(qIndex);
+    paintQuestionGrid();
     saveActiveExamState();
 }
 
@@ -3408,7 +3535,7 @@ function updatePauseUI() {
 
     show('examPauseOverlay', paused);
     show('examQuestionsContainer', !paused);
-    show('rapidModeNavContainer', !paused && isRapidMode);
+    show('rapidModeNavContainer', !paused);
     show('examInkCanvas', !paused);   // otherwise the canvas can block the Resume button
     show('examInkToolbar', !paused);
 
@@ -3427,13 +3554,26 @@ function exitExamSession() {
 }
 
 async function submitExam(forceSubmit = false) {
-    const missing = [];
+    const blank = [], unrated = [];
     for (let i = 0; i < examQuestions.length; i++) {
-        if (!examUserAnswers[i] || examConfidence[i] === '—') missing.push(i + 1);
+        const state = itemState(i);
+        if (state === 'blank') blank.push(i + 1);
+        else if (examConfidence[i] === '—') unrated.push(i + 1);
     }
-    if (!forceSubmit && missing.length > 0) {
-        alert(`Choose an answer and Sure or Not sure for these items:\n\n${missing.join(', ')}`);
-        return;
+    if (!forceSubmit && (blank.length || unrated.length)) {
+        const first = Math.min(...blank, ...unrated);
+        if (isRapidMode) {
+            alert(`Choose an answer and Sure or Not sure for these items:\n\n${[...blank, ...unrated].sort((a, b) => a - b).join(', ')}`);
+            return;
+        }
+        const list = numbers => numbers.length > 20 ? `${numbers.slice(0, 20).join(', ')} and ${numbers.length - 20} more` : numbers.join(', ');
+        const lines = [];
+        if (blank.length) lines.push(`No answer, counted as wrong: ${list(blank)}`);
+        if (unrated.length) lines.push(`No Sure / Not sure, counted as not sure: ${list(unrated)}`);
+        if (!confirm(`${lines.join('\n\n')}\n\nSubmit anyway? Cancel takes you to item ${first}.`)) {
+            goToQuestion(first - 1);
+            return;
+        }
     }
 
     clearInterval(examTimerInterval);
@@ -3478,16 +3618,21 @@ function summaryCardHTML(q, i) {
 
     if (isCorrect && conf === 'Sure') {
         cFilter += 'sure-correct';
-        statusBadge = `<span class="result-badge badge-sure-correct">Correct · sure</span>`;
+        statusBadge = `<span class="result-badge badge-sure-correct"><i class="fa-solid fa-check mr-1.5" aria-hidden="true"></i>Correct · sure</span>`;
     } else if (isCorrect && conf !== 'Sure') {
         cFilter += 'unsure-correct';
-        statusBadge = `<span class="result-badge badge-unsure-correct">Correct · not sure</span>`;
+        statusBadge = `<span class="result-badge badge-unsure-correct"><i class="fa-solid fa-check mr-1.5" aria-hidden="true"></i>Correct · not sure</span>`;
     } else if (!isCorrect && conf === 'Sure') {
         cFilter += 'sure-wrong';
-        statusBadge = `<span class="result-badge badge-sure-wrong">Wrong · sure</span>`;
+        statusBadge = `<span class="result-badge badge-sure-wrong"><i class="fa-solid fa-xmark mr-1.5" aria-hidden="true"></i>Wrong · sure</span>`;
     } else {
         cFilter += 'unsure-wrong';
-        statusBadge = `<span class="result-badge badge-unsure-wrong">Wrong · not sure</span>`;
+        statusBadge = `<span class="result-badge badge-unsure-wrong"><i class="fa-solid fa-xmark mr-1.5" aria-hidden="true"></i>Wrong · not sure</span>`;
+    }
+
+    if (!examUserAnswers[i]) {
+        cFilter = 'all unsure-wrong';
+        statusBadge = `<span class="result-badge badge-unsure-wrong"><i class="fa-solid fa-xmark mr-1.5" aria-hidden="true"></i>No answer</span>`;
     }
 
     const choicesHtml = q.choices.map(cText => {
@@ -3495,14 +3640,14 @@ function summaryCardHTML(q, i) {
         let style = 'border-[var(--border-subtle)] text-[var(--text-secondary)]';
         let tag = '';
         if (cLetter === q.answer) {
-            style = 'border-ok/40 bg-ok/10 text-ok font-semibold';
-            tag = `<span class="ml-auto shrink-0 text-xs text-ok">Correct answer</span>`;
+            style = 'border-accent bg-[var(--accent-soft)] text-ink font-semibold';
+            tag = `<span class="ml-auto shrink-0 text-xs text-accent"><i class="fa-solid fa-check mr-1.5" aria-hidden="true"></i>Correct answer</span>`;
         }
         if (cLetter === selectedLetter && !isCorrect) {
-            style = 'border-bad/40 bg-bad/10 text-bad font-semibold';
-            tag = `<span class="ml-auto shrink-0 text-xs text-bad">Your answer</span>`;
+            style = 'border-ink/50 bg-ink/5 text-ink font-semibold';
+            tag = `<span class="ml-auto shrink-0 text-xs text-ink"><i class="fa-solid fa-xmark mr-1.5" aria-hidden="true"></i>Your answer</span>`;
         } else if (cLetter === selectedLetter && isCorrect) {
-            tag = `<span class="ml-auto shrink-0 text-xs text-ok">Your answer · correct</span>`;
+            tag = `<span class="ml-auto shrink-0 text-xs text-accent"><i class="fa-solid fa-check mr-1.5" aria-hidden="true"></i>Your answer · correct</span>`;
         }
         return `<div class="sum-choice px-3.5 py-2.5 rounded-md border ${style} flex items-center gap-3 text-sm"><span>${cText}</span>${tag}</div>`;
     }).join('');
@@ -3567,7 +3712,7 @@ function closeExamSummary() {
 // ─── DIRECT OVERLAY INK OVER EXAM CONTENT ──────────────────────────────────────
 let inkMode = 'off';          // 'off' | 'draw' | 'erase'
 let inkEraserType = 'stroke'; // 'stroke' | 'pixel'
-let inkColor = '#fbbf24';
+let inkColor = '#2f63bf';
 let inkPenSize = 3;
 let inkEraserSize = 16;
 let inkStrokes = [];          // what is on screen: { tool, color, size, points }
@@ -3610,7 +3755,7 @@ function redrawExamInk() {
 function paintInkStroke(ctx, s) {
     const [first, ...rest] = s.points;
     ctx.globalCompositeOperation = s.tool === 'pixel' ? 'destination-out' : 'source-over';
-    ctx.strokeStyle = ctx.fillStyle = (s.color === '#f8fafc' && document.documentElement.dataset.theme !== 'dark') ? '#10203d' : s.color;
+    ctx.strokeStyle = ctx.fillStyle = (s.color === '#f8fafc' && document.documentElement.dataset.theme !== 'dark') ? '#18181b' : s.color;
     ctx.lineWidth = s.size;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -3755,8 +3900,25 @@ function clearExamInk() {
     redrawExamInk();
 }
 
-// New question / new exam: wipes the ink AND its history
+// Each item keeps its own drawing while you move around the exam
+let inkPages = new Map();     // question -> { strokes, undo, redo }
+function switchInkPage(from, to) {
+    endInkStroke();
+    inkPages.set(from, { strokes: inkStrokes, undo: inkUndoStack, redo: inkRedoStack });
+    showInkPage(to);
+}
+function showInkPage(q) {
+    const page = inkPages.get(q) || { strokes: [], undo: [], redo: [] };
+    ({ strokes: inkStrokes, undo: inkUndoStack, redo: inkRedoStack } = page);
+    inkGesture = null;
+    syncInkLayout();
+    redrawExamInk();
+    updateInkHistoryButtons();
+}
+
+// New exam, or the next rapid item: wipes the ink AND its history
 function resetExamInk() {
+    inkPages = new Map();
     inkStrokes = [];
     inkUndoStack = [];
     inkRedoStack = [];
@@ -3783,7 +3945,7 @@ function setInkMode(mode) {
     document.getElementById('inkDrawBtn').classList.toggle('active', mode === 'draw');
     document.getElementById('inkEraseBtn').classList.toggle('active', mode === 'erase');
     document.getElementById('inkPassBtn').classList.toggle('active', mode === 'off');
-    document.getElementById('inkColorDot').style.background = inkColor;
+    document.getElementById('inkColorDot').style.background = inkColor === '#f8fafc' ? 'var(--text-primary)' : inkColor;
 
     const types = document.getElementById('inkEraserTypes');
     types.classList.toggle('hidden', mode !== 'erase');
@@ -3843,10 +4005,13 @@ function setInkToolbarHidden(hidden) {
     syncInkLayout();
 }
 // Widening moves the text, so it waits while there is a drawing on top of it
+function hasInk() {
+    return inkStrokes.length > 0 || [...inkPages.values()].some(p => p.strokes.length);
+}
 function syncInkLayout() {
     const hidden = document.getElementById('examInkToolbar').classList.contains('collapsed');
     const view = document.getElementById('examActiveView');
-    const widen = hidden && !inkStrokes.length;
+    const widen = hidden && !hasInk();
     if (view.classList.contains('ink-hidden') === widen) return;
     view.classList.toggle('ink-hidden', widen);
     resizeExamInkCanvas();
@@ -3854,7 +4019,7 @@ function syncInkLayout() {
 function toggleInkToolbar() {
     const hidden = !document.getElementById('examInkToolbar').classList.contains('collapsed');
     // Showing the bar again narrows the card, which would also move the text
-    if (!hidden && inkStrokes.length && document.getElementById('examActiveView').classList.contains('ink-hidden')) {
+    if (!hidden && hasInk() && document.getElementById('examActiveView').classList.contains('ink-hidden')) {
         clearExamInk();
         showToast('Drawings cleared because the text moved. Undo restores them.');
     }
@@ -3914,6 +4079,32 @@ function initExamInk() {
 
 initExamInk();
 
+// ─── SWIPE BETWEEN ITEMS (touch screens, not in rapid mode) ───
+(function initExamSwipe() {
+    const area = document.getElementById('examQuestionsContainer');
+    let start = null;
+    // a wide formula or table scrolls sideways itself
+    const scrollsSideways = el => {
+        for (; el && el !== area; el = el.parentElement)
+            if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
+        return false;
+    };
+    area.addEventListener('touchstart', e => {
+        start = null;
+        if (isRapidMode || inkMode !== 'off' || e.touches.length !== 1 || (window.visualViewport?.scale || 1) > 1.05) return;
+        if (e.target.closest('.q-grid-wrap') || scrollsSideways(e.target)) return;
+        start = { x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now() };
+    }, { passive: true });
+    area.addEventListener('touchcancel', () => start = null, { passive: true });
+    area.addEventListener('touchend', e => {
+        if (!start) return;
+        const dx = e.changedTouches[0].clientX - start.x, dy = e.changedTouches[0].clientY - start.y;
+        const quick = Date.now() - start.at < 700;
+        start = null;
+        if (quick && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8) navigateQuestion(dx < 0 ? 1 : -1);
+    }, { passive: true });
+})();
+
 // ─── KEYBOARD SHORTCUTS (only while an exam is on screen) ───
 document.addEventListener('keydown', (e) => {
     const view = document.getElementById('examActiveView');
@@ -3931,16 +4122,16 @@ document.addEventListener('keydown', (e) => {
         return;
     }
 
-    if (!isRapidMode || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     if (e.target.matches('input:not([type="radio"]), textarea, select')) return;
 
     if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        navigateRapidQuestion(-1);
+        navigateQuestion(-1);
     } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        // Same rule as the Next button: the current item must be answered first
-        if (examRapidRevealed[currentRapidIndex]) navigateRapidQuestion(1);
+        // Same rule as the Next button: rapid mode needs the current item answered first
+        if (!isRapidMode || examRapidRevealed[currentRapidIndex]) navigateQuestion(1);
     }
 });
 
@@ -4061,7 +4252,8 @@ document.querySelectorAll('[data-tooltip][title]').forEach(el => el.removeAttrib
     collection,
     doc,
     onSnapshot,
-    writeBatch
+    writeBatch,
+    deleteField
   } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
   // Firebase web config. It is meant to be public; firestore.rules is what protects the data.
@@ -4196,7 +4388,7 @@ document.querySelectorAll('[data-tooltip][title]').forEach(el => el.removeAttrib
     const metas = [state.exams, state.smartRetake, state.library, state.edits, state.session];
     const [kind, label, icon] =
       state.failed ? ["error", "Sync problem", "fa-triangle-exclamation"] :
-      !navigator.onLine ? ["offline", "Offline", "fa-cloud-arrow-up"] :
+      !navigator.onLine ? ["offline", "Offline", "fa-link-slash"] :
       metas.some(m => m.pending) ? ["saving", "Saving…", "fa-cloud-arrow-up"] :
       metas.some(m => m.cached !== false) ? ["loading", "Connecting…", "fa-cloud"] :
       ["synced", "Synced", "fa-cloud"];
@@ -4279,7 +4471,19 @@ document.querySelectorAll('[data-tooltip][title]').forEach(el => el.removeAttrib
     watch("library", docs => window.onCloudLibrary(joinExams(docs)), collection(db, "library"));
     watch("smartRetake", docs => window.onCloudRetake(docs.map(d => ({ ...d.data, id: d.id }))));
     watch("edits", docs => window.onCloudEdits(docs.map(d => ({ ...d.data, id: d.id }))));
-    watch("session", (docs, fromCache) => window.onCloudSession(docs, fromCache));
+    // "session" holds the paused exam ("active") and the account's progress ("progress")
+    let sessionDelivered = false;
+    onSnapshot(collection(db, "users", uid, "session"), { includeMetadataChanges: true }, snap => {
+      const { hasPendingWrites: pending, fromCache } = snap.metadata;
+      Object.assign(state.session, { pending, cached: fromCache });
+      paintStatus();
+      window.onCloudProgress(snap.docs.find(d => d.id === "progress")?.data() || null, fromCache, pending);
+      if (fromCache && snap.empty && navigator.onLine) return;
+      if (snap.docChanges().some(c => c.doc.id === "active") || !sessionDelivered) {
+        window.onCloudSession(snap.docs.map(d => ({ id: d.id, data: d.data() })), fromCache);
+      }
+      sessionDelivered = true;
+    }, fail);
     paintStatus();
 
     // Corrections and recheck requests are shared by all accounts
@@ -4325,6 +4529,15 @@ document.querySelectorAll('[data-tooltip][title]').forEach(el => el.removeAttrib
     // the exam in progress, so a paused exam can be continued on another device
     saveSession: session => commit([["session", "active", session]]),
     clearSession: () => commit([["session", "active", null]]),
+    // only the entries that changed are sent, so two devices don't overwrite each other
+    saveProgress(changes) {
+      if (!uid) return;
+      const patch = Object.fromEntries(Object.entries(changes).map(([group, entries]) =>
+        [group, Object.fromEntries(Object.entries(entries).map(([k, v]) => [k, v === null ? deleteField() : v]))]));
+      const batch = writeBatch(db);
+      batch.set(doc(db, "users", uid, "session", "progress"), patch, { merge: true });
+      batch.commit().catch(err => { window.onProgressRefused(); fail(err); });
+    },
     saveEdit: (id, content) => commit([["edits", id, { ...content, updatedAt: Date.now() }]]),
     removeEdit: id => commit([["edits", id, null]]),
     saveCorrection: (id, content) => writeShared("corrections", id, { ...content, updatedAt: Date.now() }),
@@ -4332,6 +4545,11 @@ document.querySelectorAll('[data-tooltip][title]').forEach(el => el.removeAttrib
     sendRecheck: (questionId, data) => writeShared("rechecks", `${uid}_${questionId}`, { ...data, uid, email: auth.currentUser?.email || "" }),
     clearRecheck: id => writeShared("rechecks", id, null)
   };
+</script>
+<script>
+// phones: tapping the logo does what hovering does
+if (matchMedia('(hover: none)').matches)
+    document.querySelectorAll('.rw').forEach(logo => logo.addEventListener('click', () => logo.classList.toggle('tucked')));
 </script>
 </body>
 </html>
