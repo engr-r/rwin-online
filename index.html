@@ -44,7 +44,7 @@
             --bg-deep: rgb(var(--page)); --bg-glass: rgb(var(--surface)); --bg-glass-hover: #f4f4f5; --bg-input: #ffffff;
             --border-subtle: #e4e4e7; --border-highlight: #d4d4d8;
             --text-primary: #18181b; --text-secondary: #3f3f46; --text-muted: #67676f;
-            --primary: #1e4fa8; --accent-soft: #eef2fa;
+            --primary: #1e4fa8;
             --logo-win: rgb(var(--accent));
             --radius: 6px; --radius-sm: 4px; --ease: .15s ease-out;
         }
@@ -55,7 +55,7 @@
             --bg-glass-hover: #27272a; --bg-input: #111113;
             --border-subtle: #2c2c31; --border-highlight: #46464d;
             --text-primary: #f4f4f5; --text-secondary: #d4d4d8; --text-muted: #9d9da6;
-            --primary: #2f63bf; --accent-soft: #1b2436;
+            --primary: #2f63bf;
         }
 
         /* ─── BASE ─── */
@@ -72,6 +72,7 @@
         }
         h1, h2, h3 { letter-spacing: -0.02em; line-height: 1.25; }
         :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
+        select[data-pointer]:focus-visible { outline: none; }
         button, a, select, input, textarea, summary { transition: background-color var(--ease), border-color var(--ease), color var(--ease), opacity var(--ease); }
         button:not(:disabled):active { opacity: .75; }
 
@@ -129,7 +130,7 @@
         .x-btn, .edit-btn { flex-shrink: 0; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
             border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); cursor: pointer; font-size: 0.85rem; }
         .x-btn:hover, .x-btn:focus-visible { background: rgb(var(--ink) / 0.08); color: var(--text-primary); }
-        .edit-btn:hover, .edit-btn:focus-visible { background: var(--accent-soft); color: rgb(var(--accent)); }
+        .edit-btn:hover, .edit-btn:focus-visible { background: var(--bg-glass-hover); color: rgb(var(--accent)); }
         .edit-btn.edited { color: rgb(var(--accent)); }
         .filter-select { border: 1px solid var(--border-highlight); border-radius: var(--radius); padding: 6px 10px; outline: none;
             background: var(--bg-input); color: var(--text-primary); font-weight: 500; font-size: 0.82rem; cursor: pointer; }
@@ -148,10 +149,10 @@
         .header-icon-btn { width: 36px; height: 36px; border-radius: var(--radius); display: flex; align-items: center; justify-content: center;
             background: transparent; color: var(--text-muted); cursor: pointer; font-size: 1rem; }
         .header-icon-btn:hover { background: var(--bg-glass-hover); color: var(--text-primary); }
-        .nav-btn { width: 100%; display: flex; align-items: center; padding: 8px 12px; border: 0; border-left: 2px solid transparent; border-radius: 0;
+        .nav-btn { width: 100%; display: flex; align-items: center; padding: 8px 12px; border: 0; border-radius: var(--radius-sm);
             background: transparent; color: var(--text-muted); font-weight: 500; font-size: 0.92rem; text-align: left; cursor: pointer; }
         .nav-btn:hover { color: var(--text-primary); background: var(--bg-glass-hover); }
-        .nav-btn.active { border-left-color: rgb(var(--accent)); color: var(--text-primary); font-weight: 600; }
+        .nav-btn.active { background: var(--bg-glass-hover); color: var(--text-primary); font-weight: 600; }
         .side-block { padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--border-subtle); }
         .side-label { font-size: 0.75rem; font-weight: 500; color: var(--text-muted); }
         .side-value { margin-top: 2px; font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text-primary); }
@@ -191,8 +192,8 @@
             font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
         td { padding: 11px 16px; border-bottom: 1px solid var(--border-subtle); font-size: 0.85rem; line-height: 1.45; }
         tr:hover td { background: rgb(var(--ink) / 0.025); }
-        .smart-focus-row td { background: var(--accent-soft); }
-        .smart-focus-row td:first-child { box-shadow: inset 2px 0 0 rgb(var(--accent)); }
+        .smart-focus-row td { background: var(--bg-glass-hover); }
+
         .mastery-table { table-layout: fixed; }
         .mastery-table th { padding-top: 6px; padding-bottom: 6px; height: 41px; }
         .mastery-table .col-mastery { width: 180px; text-align: center; }
@@ -212,14 +213,12 @@
             .mastery-select { min-height: 36px; padding-left: 6px; padding-right: 6px; }
         }
 
-        .mastery-select { width: 100%; max-width: 160px; padding: 5px 10px; border: 1px solid; border-radius: var(--radius-sm); outline: none;
+        .mastery-select { width: 100%; max-width: 160px; padding: 6px 10px; border: 0; border-radius: var(--radius-sm);
             font-family: inherit; font-size: 0.8rem; font-weight: 500; text-align: center; appearance: none; cursor: pointer; }
-        .mastery-unassessed { background: transparent; color: var(--text-muted); border-color: var(--border-subtle); }
-        .mastery-unassessed:hover { border-color: var(--border-highlight); color: var(--text-primary); }
-        .mastery-high { background: rgb(var(--accent) / 0.2); color: rgb(var(--accent)); border-color: rgb(var(--accent)); font-weight: 600; }
-        .mastery-intermediate, .mastery-low { background: var(--accent-soft); color: rgb(var(--accent)); border-color: rgb(var(--accent) / 0.3); }
-        .mastery-low { background: transparent; color: var(--text-primary); border-color: rgb(var(--accent) / 0.5); }
-        .mastery-very { background: transparent; color: var(--text-primary); border-color: rgb(var(--ink) / 0.55); border-style: dashed; }
+        .mastery-unassessed { background: var(--bg-glass-hover); color: var(--text-muted); }
+        .mastery-unassessed:hover { color: var(--text-primary); }
+        .mastery-high, .mastery-intermediate, .mastery-low, .mastery-very { background: var(--primary); color: #fff; font-weight: 600; }
+        .mastery-select option { background: var(--bg-glass); color: var(--text-primary); }
 
         /* ─── STUDY TIMER ─── */
         .timer-fields { display: flex; gap: 32px; padding-bottom: 20px; border-bottom: 1px solid var(--border-subtle); }
@@ -271,22 +270,29 @@
         /* ─── QUESTIONS: separated by rules, not boxed ─── */
         .exam-q-card { padding-bottom: 28px; border-bottom: 1px solid var(--border-subtle); }
         .exam-q-card:last-child { border-bottom: 0; }
-        .exam-choice { display: flex; gap: 12px; align-items: flex-start; padding: 11px 14px; border: 1px solid var(--border-subtle); border-radius: var(--radius);
-            background: var(--bg-glass); font-size: 0.95rem; cursor: pointer; }
-        @media (hover: hover) { .exam-choice:not(.selected, .correct, .incorrect):hover { border-color: var(--border-highlight); background: var(--bg-glass-hover); } }
-        .exam-choice.selected { border-color: rgb(var(--accent)); background: var(--accent-soft); box-shadow: inset 2px 0 0 rgb(var(--accent)); }
-        .exam-choice.correct { border-color: rgb(var(--accent)); background: var(--accent-soft); font-weight: 600; }
-        .exam-choice.incorrect { border-color: rgb(var(--ink) / 0.55); background: rgb(var(--ink) / 0.05); }
-        .exam-choice.disabled { pointer-events: none; opacity: 0.7; }
-        .exam-choice.correct.disabled, .exam-choice.incorrect.disabled { opacity: 1; }
-        .exam-choice .mark { margin-left: auto; align-self: center; color: var(--text-primary); }
-        .exam-choice.correct .mark { color: rgb(var(--accent)); }
+        /* answer sheet: plain rows between hairlines, and the letter's circle is shaded */
+        .choice-list { border-top: 1px solid var(--border-subtle); }
+        .exam-choice, .sum-choice { display: flex; gap: 14px; align-items: center; padding: 10px 2px; border-bottom: 1px solid var(--border-subtle); }
+        .exam-choice { font-size: 0.95rem; cursor: pointer; }
+        .sum-choice { font-size: 0.875rem; color: var(--text-secondary); }
+        .bubble { width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%; border: 1.5px solid var(--border-highlight); display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem; font-weight: 600; line-height: 1; color: var(--text-muted); }
+        .choice-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .choice-tag { flex-shrink: 0; font-size: 0.75rem; color: var(--text-muted); text-align: right; }
+        @media (hover: hover) { .exam-choice:not(.selected, .correct, .incorrect):hover .bubble { border-color: var(--text-muted); color: var(--text-primary); } }
+        .selected, .correct { font-weight: 600; }
+        .exam-choice.selected .bubble, .exam-choice.correct .bubble, .sum-choice.correct .bubble { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .exam-choice.incorrect .bubble, .sum-choice.incorrect .bubble { background: rgb(var(--ink)); border-color: rgb(var(--ink)); color: rgb(var(--surface)); }
+        .sum-choice.correct, .sum-choice.incorrect { color: var(--text-primary); font-weight: 600; }
+        .exam-choice.disabled { pointer-events: none; }
+        .exam-choice.disabled:not(.correct, .incorrect) { opacity: 0.6; }
         .exam-choice input[type="radio"] { display: none; }
-        .conf-btn { padding: 8px 16px; border-radius: var(--radius); font-size: 0.85rem; font-weight: 600; border: 1px solid var(--border-highlight);
+        .conf-group { display: flex; gap: 3px; padding: 3px; border-radius: var(--radius); background: var(--bg-glass-hover); }
+        .conf-btn { flex: 1; padding: 8px 16px; border: 0; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600;
             background: transparent; color: var(--text-secondary); cursor: pointer; }
-        .conf-btn:hover { background: var(--bg-glass-hover); }
-        .conf-btn.selected-sure, .conf-btn.selected-unsure { background: var(--accent-soft); border-color: rgb(var(--accent)); color: rgb(var(--accent)); }
-        .exam-explanation { display: none; margin-top: 12px; padding: 4px 0 4px 14px; border-left: 2px solid rgb(var(--accent)); font-size: 0.9rem; color: var(--text-secondary); }
+        .conf-btn:hover { color: var(--text-primary); }
+        .conf-btn.selected-sure, .conf-btn.selected-unsure { background: var(--primary); color: #fff; }
+        .exam-explanation { display: none; margin-top: 14px; font-size: 0.9rem; color: var(--text-secondary); }
 
         /* all items at a glance */
         button.q-pos { padding: 0 6px; height: 34px; border-radius: var(--radius-sm); cursor: pointer; }
@@ -298,20 +304,20 @@
         .q-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.75rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
         .q-legend span { display: inline-flex; align-items: center; gap: 6px; }
         .q-key { width: 10px; height: 10px; border-radius: 2px; }
-        .q-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; }
+        .q-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 8px 6px; }
         .q-num { height: 36px; border-radius: var(--radius-sm); font-size: 0.8rem; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums; }
-        .q-num, .q-key { border: 1px solid var(--border-highlight); color: var(--text-secondary); background: transparent; }
-        .q-num.done, .q-key.done { background: var(--primary); border-color: var(--primary); color: #fff; }
-        .q-num.unsure, .q-key.unsure { background: rgb(var(--ink) / 0.14); border-color: rgb(var(--ink) / 0.45); color: var(--text-primary); }
-        .q-num.unrated, .q-key.unrated { background: var(--accent-soft); border: 1px dashed rgb(var(--accent)); color: rgb(var(--accent)); }
+        .q-num, .q-key { border: 0; color: var(--text-secondary); background: var(--bg-glass-hover); }
+        .q-num.done, .q-key.done { background: var(--primary); color: #fff; }
+        .q-num.unsure, .q-key.unsure { background: var(--text-muted); color: rgb(var(--surface)); }
+        .q-num.unrated, .q-key.unrated { color: rgb(var(--accent)); background: linear-gradient(to top, var(--primary) 4px, var(--bg-glass-hover) 4px); }
         .q-num.unsure::after { content: '?'; margin-left: 1px; }
-        .q-num.current { outline: 2px solid var(--text-primary); outline-offset: 1px; }
+        .q-num.current { box-shadow: 0 4px 0 rgb(var(--ink)); }
 
-        .result-badge { padding: 3px 8px; border: 1px solid transparent; border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+        .result-badge { padding: 4px 8px; border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
         .badge-sure-correct { background: var(--primary); color: #fff; }
-        .badge-unsure-correct { border-color: rgb(var(--accent) / 0.5); color: rgb(var(--accent)); }
+        .badge-unsure-correct { background: var(--bg-glass-hover); color: rgb(var(--accent)); }
         .badge-sure-wrong { background: rgb(var(--ink)); color: rgb(var(--surface)); }
-        .badge-unsure-wrong { border-color: rgb(var(--ink) / 0.4); color: var(--text-primary); }
+        .badge-unsure-wrong { background: var(--bg-glass-hover); color: var(--text-primary); }
 
         /* ─── DRAWING ON TOP OF THE EXAM ─── */
         #examInkCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 30; pointer-events: none; touch-action: none; }
@@ -434,7 +440,7 @@
         .recheck-meta { font-size: 0.75rem; color: var(--text-muted); overflow-wrap: anywhere; }
         .recheck-q { font-weight: 500; overflow-wrap: anywhere; }
         .recheck-item ul { font-size: 0.85rem; color: var(--text-secondary); overflow-wrap: anywhere; }
-        .recheck-note { padding-left: 12px; border-left: 2px solid rgb(var(--accent)); white-space: pre-line; overflow-wrap: anywhere; font-size: 0.9rem; }
+        .recheck-note { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--bg-glass-hover); white-space: pre-line; overflow-wrap: anywhere; font-size: 0.9rem; }
         #recheckInboxBtn { position: relative; }
         #recheckInboxBtn[hidden] { display: none; }
         .badge-count { position: absolute; top: 2px; right: 0; min-width: 16px; padding: 0 4px; border-radius: var(--radius-sm); background: var(--primary); color: #fff; font-size: 0.65rem; font-weight: 700; line-height: 16px; }
@@ -466,9 +472,9 @@
         .ai-fine { margin: 0; font-size: 0.75rem; color: var(--text-muted); }
         .ai-line { margin: 0; font-size: 0.95rem; font-weight: 600; }
         .ai-error { margin: 0; font-size: 0.8rem; font-weight: 600; color: var(--text-primary); }
-        .ai-status { white-space: pre-line; padding: 4px 0 4px 12px; border-left: 2px solid rgb(var(--accent)); font-size: 0.85rem; color: var(--text-primary); }
-        .ai-status.ai-ok { border-left-color: rgb(var(--accent)); }
-        .ai-status.ai-err { border-left-color: rgb(var(--ink)); }
+        .ai-status { white-space: pre-line; font-size: 0.85rem; color: var(--text-primary); }
+
+
         .ai-status.ai-ok::before { content: '\2713\00a0\00a0'; }
         .ai-status.ai-err::before, .ai-error:not(:empty)::before, #loginError:not(:empty)::before { content: '\2715\00a0\00a0'; }
         .ai-topics { margin: 0; padding-left: 1.2rem; list-style: decimal; max-height: 150px; overflow-y: auto; font-size: 0.8rem; color: var(--text-secondary); }
@@ -487,7 +493,7 @@
         #appTooltip.show { opacity: 1; visibility: visible; transition: opacity var(--ease); }
         #toastContainer { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 210; display: flex; flex-direction: column; gap: 8px; width: min(440px, calc(100vw - 32px)); pointer-events: none; }
         .toast { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: var(--radius); font-size: 0.85rem; white-space: pre-line;
-            color: var(--text-primary); background: var(--bg-glass); border: 1px solid var(--border-highlight); border-left: 2px solid rgb(var(--accent)); pointer-events: auto; transition: opacity var(--ease); }
+            color: var(--text-primary); background: var(--bg-glass); border: 1px solid var(--border-highlight); pointer-events: auto; transition: opacity var(--ease); }
         .toast span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
         .toast button { border: 0; background: transparent; color: rgb(var(--accent)); font-weight: 700; cursor: pointer; }
         .toast.fade-out { opacity: 0; }
@@ -508,7 +514,7 @@
         .auth-submit { width: 100%; margin-top: 4px; padding: 11px; border-radius: var(--radius); border: 1px solid var(--primary); cursor: pointer; font-weight: 600; font-size: 0.95rem; color: #fff; background: var(--primary); }
         .auth-submit:hover { filter: brightness(1.12); }
         .auth-submit:disabled { opacity: 0.6; cursor: wait; }
-        #loginError { margin: 12px 0 0; padding-left: 10px; border-left: 2px solid rgb(var(--ink)); font-size: 0.85rem; font-weight: 600; color: var(--text-primary); }
+        #loginError { margin: 12px 0 0; font-size: 0.85rem; font-weight: 600; color: var(--text-primary); }
         #loginError:empty { display: none; }
         .auth-link { display: block; margin: 12px 0 0; border: 0; background: none; color: rgb(var(--accent)); font-size: 0.85rem; cursor: pointer; }
         .auth-link:hover { text-decoration: underline; }
@@ -3408,8 +3414,8 @@ function buildQuestionCardDOM(q, index) {
     const removeBtn = isRetakeMode
         ? `<button type="button" class="x-btn" onclick="removeRetakeFromExam(${index})" title="Remove from Smart Retake" aria-label="Remove item ${index + 1} from Smart Retake"><i class="fa-solid fa-xmark"></i></button>`
         : '';
-    let html = `<div class="flex items-start gap-3 mb-4"><div class="q-text flex-1 min-w-0 font-medium text-ink leading-relaxed"><span class="text-[var(--text-muted)] mr-2">${index + 1}.</span>${q.question}</div><div class="card-tools">${editButton(q, index)}${removeBtn}</div></div><div class="flex flex-col gap-2 mb-4">`;
-    q.choices.forEach(choiceText => {
+    let html = `<div class="flex items-start gap-3 mb-4"><div class="q-text flex-1 min-w-0 font-medium text-ink leading-relaxed"><span class="text-[var(--text-muted)] mr-2">${index + 1}.</span>${q.question}</div><div class="card-tools">${editButton(q, index)}${removeBtn}</div></div><div class="choice-list mb-4">`;
+    q.choices.forEach((choiceText, n) => {
         const letter = (choiceText.split('.')[0] || '').trim().toUpperCase();
         let choiceCls = 'exam-choice';
         if (isRevealed) {
@@ -3419,14 +3425,15 @@ function buildQuestionCardDOM(q, index) {
         } else if (letter === selectedLetter) {
             choiceCls += ' selected';
         }
-        const mark = !isRevealed ? '' : letter === q.answer ? '<i class="fa-solid fa-check mark" role="img" aria-label="Correct answer"></i>'
-            : letter === selectedLetter ? '<i class="fa-solid fa-xmark mark" role="img" aria-label="Your answer, wrong"></i>' : '';
-        html += `<label class="${choiceCls}" onclick="selectChoice(${index}, '${letter}')"><input type="radio" name="eq_${index}" value="${letter}" ${letter === selectedLetter ? 'checked' : ''}><span class="font-medium text-ink">${choiceText}</span>${mark}</label>`;
+        const bubble = isRevealed && letter === q.answer ? '<i class="fa-solid fa-check" role="img" aria-label="Correct answer"></i>'
+            : isRevealed && letter === selectedLetter ? '<i class="fa-solid fa-xmark" role="img" aria-label="Your answer, wrong"></i>' : (LETTERS[n] || letter);
+        const tag = !isRevealed ? '' : letter === q.answer ? 'Correct answer' : letter === selectedLetter ? 'Your answer' : '';
+        html += `<label class="${choiceCls}" onclick="selectChoice(${index}, '${letter}')"><input type="radio" name="eq_${index}" value="${letter}" ${letter === selectedLetter ? 'checked' : ''}><span class="bubble">${bubble}</span><span class="choice-text text-ink">${stripLetter(choiceText)}</span>${tag ? `<span class="choice-tag">${tag}</span>` : ''}</label>`;
     });
 
-    html += `</div><div class="flex gap-2" id="confGroup_${index}">
-        <button class="conf-btn flex-1 ${conf === 'Sure' ? 'selected-sure' : ''}" onclick="setConfidence(${index}, 'Sure', this)">Sure</button>
-        <button class="conf-btn flex-1 ${conf === 'Not Sure' ? 'selected-unsure' : ''}" onclick="setConfidence(${index}, 'Not Sure', this)">Not sure</button>
+    html += `</div><div class="conf-group" id="confGroup_${index}">
+        <button class="conf-btn ${conf === 'Sure' ? 'selected-sure' : ''}" onclick="setConfidence(${index}, 'Sure', this)">Sure</button>
+        <button class="conf-btn ${conf === 'Not Sure' ? 'selected-unsure' : ''}" onclick="setConfidence(${index}, 'Not Sure', this)">Not sure</button>
     </div>
     <div id="exp_${index}" class="exam-explanation" style="display:${isRevealed ? 'block' : 'none'};">
         <div class="font-semibold text-accent mb-1"><i class="fa-solid fa-check mr-1.5" aria-hidden="true"></i>Correct answer: ${q.answer}</div>
@@ -3480,7 +3487,7 @@ function setConfidence(qIndex, confLevel, btnObj) {
     if (!card || card.classList.contains('graded')) return;
 
     examConfidence[qIndex] = confLevel;
-    document.getElementById(`confGroup_${qIndex}`).querySelectorAll('button').forEach(b => b.className = 'conf-btn flex-1');
+    document.getElementById(`confGroup_${qIndex}`).querySelectorAll('button').forEach(b => b.className = 'conf-btn');
     btnObj.classList.add(confLevel === 'Sure' ? 'selected-sure' : 'selected-unsure');
 
     checkRapidModeReveal(qIndex);
@@ -3635,21 +3642,13 @@ function summaryCardHTML(q, i) {
         statusBadge = `<span class="result-badge badge-unsure-wrong"><i class="fa-solid fa-xmark mr-1.5" aria-hidden="true"></i>No answer</span>`;
     }
 
-    const choicesHtml = q.choices.map(cText => {
+    const choicesHtml = q.choices.map((cText, n) => {
         const cLetter = (cText.split('.')[0] || '').trim().toUpperCase();
-        let style = 'border-[var(--border-subtle)] text-[var(--text-secondary)]';
-        let tag = '';
-        if (cLetter === q.answer) {
-            style = 'border-accent bg-[var(--accent-soft)] text-ink font-semibold';
-            tag = `<span class="ml-auto shrink-0 text-xs text-accent"><i class="fa-solid fa-check mr-1.5" aria-hidden="true"></i>Correct answer</span>`;
-        }
-        if (cLetter === selectedLetter && !isCorrect) {
-            style = 'border-ink/50 bg-ink/5 text-ink font-semibold';
-            tag = `<span class="ml-auto shrink-0 text-xs text-ink"><i class="fa-solid fa-xmark mr-1.5" aria-hidden="true"></i>Your answer</span>`;
-        } else if (cLetter === selectedLetter && isCorrect) {
-            tag = `<span class="ml-auto shrink-0 text-xs text-accent"><i class="fa-solid fa-check mr-1.5" aria-hidden="true"></i>Your answer · correct</span>`;
-        }
-        return `<div class="sum-choice px-3.5 py-2.5 rounded-md border ${style} flex items-center gap-3 text-sm"><span>${cText}</span>${tag}</div>`;
+        const right = cLetter === q.answer, mine = cLetter === selectedLetter;
+        const state = right ? 'correct' : mine ? 'incorrect' : '';
+        const bubble = right ? '<i class="fa-solid fa-check" aria-hidden="true"></i>' : mine ? '<i class="fa-solid fa-xmark" aria-hidden="true"></i>' : (LETTERS[n] || cLetter);
+        const tag = right ? (mine ? 'Your answer · correct' : 'Correct answer') : mine ? 'Your answer' : '';
+        return `<div class="sum-choice ${state}"><span class="bubble">${bubble}</span><span class="choice-text">${stripLetter(cText)}</span>${tag ? `<span class="choice-tag">${tag}</span>` : ''}</div>`;
     }).join('');
 
     return `
@@ -3659,8 +3658,8 @@ function summaryCardHTML(q, i) {
                     <div class="flex items-center gap-2">${statusBadge}${editButton(q, i)}</div>
                 </div>
                 <div class="q-text font-medium text-ink mb-4 leading-relaxed">${q.question}</div>
-                <div class="flex flex-col gap-2 mb-4">${choicesHtml}</div>
-                <div class="sum-exp py-1 pl-3.5 border-l-2 border-accent text-sm text-ink">
+                <div class="choice-list mb-4">${choicesHtml}</div>
+                <div class="sum-exp text-sm text-ink">
                     <div class="font-semibold mb-1">Explanation (answer ${q.answer})</div>
                     <div>${q.explanation || 'No explanation provided.'}</div>
                 </div>
@@ -4078,6 +4077,14 @@ function initExamInk() {
 }
 
 initExamInk();
+
+// A dropdown picked with the mouse or a finger keeps no ring around it; keyboard users still get one
+['pointerdown', 'keydown', 'focusout'].forEach(type => document.addEventListener(type, e => {
+    const select = e.target.closest?.('select');
+    if (!select) return;
+    if (type === 'pointerdown') select.dataset.pointer = '';
+    else delete select.dataset.pointer;
+}, true));
 
 // ─── SWIPE BETWEEN ITEMS (touch screens, not in rapid mode) ───
 (function initExamSwipe() {
